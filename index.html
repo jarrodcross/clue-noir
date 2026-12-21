@@ -33,7 +33,7 @@ button:disabled{opacity:.38;cursor:default}
 #splash img{width:100%;height:100%;object-fit:cover}
 @media (min-aspect-ratio:3/4){#splash img{object-fit:contain}}
 #splash.off{opacity:0;pointer-events:none}
-.brand{display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-shadow:inherit;cursor:pointer;text-align:left}
 .brand img{width:44px;height:44px;border-radius:10px;flex:none}
 @media (max-width:520px){.brand img{width:38px;height:38px;border-radius:9px}}
 </style>
@@ -58,7 +58,7 @@ h1{font:400 46px/0.95 var(--display);margin:0;color:#ffd98a;text-shadow:0 0 5px 
 .score b{font-weight:400;color:var(--lamp)}
 </style>
 <header>
-  <div><div class="brand"><img src="icon.png" alt=""><h1>Clue Noir</h1></div><p class="tag">A new case file every day.</p></div>
+  <div><h1><button class="brand" id="homeBtn" aria-label="Clue Noir, go to the home screen"><img src="icon.png" alt=""><span>Clue Noir</span></button></h1><p class="tag">A new case file every day.</p></div>
   <div class="tools">
     <button class="round" id="openHelp" aria-label="How to play">?</button>
     <button class="round" id="openSettings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></button>
@@ -73,11 +73,40 @@ h1{font:400 46px/0.95 var(--display);margin:0;color:#ffd98a;text-shadow:0 0 5px 
 .lv .tabs [aria-selected="true"]{background:#ffd24a;color:#000;border-color:#ffd24a;box-shadow:none}
 </style>
 <nav class="tabs" role="tablist" aria-label="Choose a game">
-  <button role="tab" id="tabCryptic" aria-selected="true" aria-controls="viewCryptic">Cryptic</button>
+  <button role="tab" id="tabCryptic" aria-selected="false" aria-controls="viewCryptic">Cryptic</button>
   <button role="tab" id="tabSudoku" aria-selected="false" aria-controls="viewSudoku">Sudoku</button>
   <button role="tab" id="tabSafe" aria-selected="false" aria-controls="viewSafe">Safecracker</button>
 </nav>
-<div class="view" id="viewCryptic" role="tabpanel" aria-labelledby="tabCryptic">
+<style>
+.hm .sheet{transform:none;padding:12px}.hm .sheet::before{display:none}
+.hlist{display:flex;flex-direction:column;gap:8px}
+.hrow{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;width:100%;min-height:62px;text-align:left;background:rgba(255,255,255,.4);border:2px solid rgba(28,24,19,.5);border-radius:4px;padding:9px 12px;color:var(--ink)}
+.hrow b{font:400 20px/1.2 var(--type)}
+.hrow small{grid-column:1;font:400 14px/1.3 var(--ui);color:#4a4338}
+.hrow .hs{grid-column:2;grid-row:1/3;text-align:right;font:400 21px/1.1 var(--type);letter-spacing:.1em;white-space:nowrap}
+.hrow .hs i{display:block;font:600 12px/1.4 var(--ui);font-style:normal;letter-spacing:0;color:#4a4338}
+.tally{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tally div{background:var(--desk);border:1px solid #2a3140;border-top:3px solid var(--lamp);border-radius:4px;padding:10px 10px 12px}
+.tally b{display:block;font:400 30px/1.1 var(--display);color:var(--lamp);font-variant-numeric:tabular-nums}
+.tally span{display:block;font-size:13px;line-height:1.3;color:var(--bone)}
+.hnote{margin:0;font-size:14px;color:var(--dim)}
+.lv .hrow{background:#fff;border:3px solid #000;color:#000}.lv .hrow b{font:700 22px/1.2 var(--ui)}.lv .hrow small,.lv .hrow .hs i{color:#000;font-size:15px}
+.lv .hrow .hs{font-family:var(--ui);font-weight:700}
+.lv .tally div{background:#000;border-color:#fff;border-top-color:#ffd24a}.lv .tally b{font:700 30px/1.1 var(--ui);color:#ffd24a}.lv .tally span{color:#fff;font-size:15px}.lv .hnote{color:#fff;font-size:16px}
+</style>
+<div class="view" id="viewHome">
+<section class="tally" aria-label="Your stars">
+  <div><b id="stToday">0</b><span>earned today, of 9</span></div>
+  <div><b id="stLeft">9</b><span>still to win today</span></div>
+  <div><b id="stAll">0</b><span id="stAllLabel">all time</span></div>
+</section>
+<section class="folder hm">
+  <div class="tab" id="homeTab">Today's case file</div>
+  <div class="sheet"><div class="hlist" id="hlist"></div></div>
+</section>
+<p class="hnote" id="homeNote">Each game is worth up to three stars a day. New puzzles arrive at midnight.</p>
+</div>
+<div class="view" id="viewCryptic" role="tabpanel" aria-labelledby="tabCryptic" hidden>
 <div class="progress" hidden>
   <div class="chips" id="chips" aria-hidden="true"></div>
   <div class="score"><b id="starCount">0</b> of 15 stars</div>
@@ -510,6 +539,8 @@ body.lv::before{display:none}
       <h3>With a keyboard</h3>
       <p>Type letters, press Backspace to delete and Enter to submit.</p>
     </div>
+    <h3>Home and stars</h3>
+    <p>Tap the Clue Noir logo at any time to go to the home screen. It shows the stars you have earned today, how many are still to be won, and your all-time total. Each game is worth up to three stars a day, and your best score for the day is the one that counts.</p>
     <h3>Low vision mode</h3>
     <p>Settings has a low vision mode with high contrast, very large text and bigger keys, for all three games. "Speak as I play" reads clues, squares, your entries and results aloud. In the cryptic game, "Spell clue" reads the clue letter by letter and "My answer" reads back what you have typed. Neither costs a star.</p>
     <h3>Credits</h3>
@@ -555,7 +586,7 @@ const DEF={big:false,auto:false,snd:true,rate:"1",lv:false,voice:false};
 const fresh=i=>({L:Array(CASES[i].a.length).fill(""),K:Array(CASES[i].a.length).fill(false),t:false,d:false,n:0,done:false});
 const blank=set=>({v:2,day:TODAY,i:0,res:[],cur:fresh(0),set:set||loadSet()});
 const valid=s=>s&&s.v===2&&s.day===TODAY&&Number.isInteger(s.i)&&s.i>=0&&s.i<=N&&Array.isArray(s.res)&&(s.i===N||(s.cur&&Array.isArray(s.cur.L)&&s.cur.L.length===CASES[s.i].a.length));
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(SKEY,JSON.stringify(S.set))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(SKEY,JSON.stringify(S.set))}catch(e){}bank()}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 function loadSet(){try{return Object.assign({},DEF,JSON.parse(localStorage.getItem(SKEY))||{})}catch(e){return Object.assign({},DEF)}}
 const esc=s=>s.replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
@@ -632,7 +663,7 @@ function check(){
   else{say("Not it. Try another reading.");tone("bad");if(S.set.voice)speak("Not right. Try another reading.",true);const b=$("slots");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake")}
 }
 function finish(stars){const u=S.cur;u.L=CASES[S.i].a.split("");u.done=true;S.res[S.i]={stars};hush();commit()}
-function commit(){save();render();if(view==="safe"&&wdOk(S.wd))renderWd();if(view==="sudoku"&&suOk(S.su))renderSu()}
+function commit(){save();render();if(view==="home")renderHome();if(view==="safe"&&wdOk(S.wd))renderWd();if(view==="sudoku"&&suOk(S.su))renderSu()}
 
 /* speech: Claude voice when the page is offered one, else the browser's own; short echoes prefer the browser's */
 function setSpeaking(on){speaking=on;$("say").classList.toggle("on",on);$("sayLabel").textContent=on?(S.set.lv?"Stop":"Stop reading"):(S.set.lv?"Read clue":"Read clue aloud")}
@@ -671,7 +702,7 @@ $("quit").onclick=()=>{$("leads").close();say("");const c=CASES[S.i];finish(0);t
 $("next").onclick=()=>{const su=S.su,wd=S.wd;S=blank(S.set);S.su=su;S.wd=wd;touched=false;say("");commit();scrollTo(0,0);tell(clueText())};
 $("again").onclick=()=>{const su=S.su,wd=S.wd;S=blank(S.set);S.su=su;S.wd=wd;commit();scrollTo(0,0);tell(clueText())};
 $("openHelp").onclick=()=>{helpTab(view==="sudoku"?"S":view==="safe"?"W":"C");$("help").showModal()};
-$("openSettings").onclick=()=>{$("restart").textContent="Restart today's puzzle";$("restart").dataset.sure="";$("settings").showModal()};
+$("openSettings").onclick=()=>{$("restart").textContent=view==="home"?"Restart all of today's puzzles":"Restart today's puzzle";$("restart").dataset.sure="";$("settings").showModal()};
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target===d)d.close()}));
 $("setLv").onchange=e=>{S.set.lv=e.target.checked;if(S.set.lv)S.set.voice=true;commit();if(S.set.lv&&S.i<N)tell("Low vision mode on. "+clueText())};
@@ -680,7 +711,7 @@ $("setBig").onchange=e=>{S.set.big=e.target.checked;commit()};
 $("setAuto").onchange=e=>{S.set.auto=e.target.checked;commit()};
 $("setKeys").onchange=e=>{S.set.snd=e.target.checked;commit();click()};
 $("setRate").onchange=e=>{S.set.rate=e.target.value;commit()};
-$("restart").onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure="1";b.textContent="Press again to erase today's progress";return}hush();if(view==="sudoku"){S.su=freshSu();commitSu()}else if(view==="safe"){S.wd=freshWd();wdSay("");commitWd()}else{const su=S.su,wd=S.wd;S=blank(S.set);S.su=su;S.wd=wd;say("");commit()}$("settings").close()};
+$("restart").onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure="1";b.textContent="Press again to erase today's progress";return}hush();if(view==="home"){const set=S.set;S=blank(set);S.su=freshSu();S.wd=freshWd();touched=false;say("");commit()}else if(view==="sudoku"){S.su=freshSu();commitSu()}else if(view==="safe"){S.wd=freshWd();wdSay("");commitWd()}else{const su=S.su,wd=S.wd;S=blank(S.set);S.su=su;S.wd=wd;say("");commit()}$("settings").close()};
 function buildKeys(){
   keysFor=!!S.set.lv;
   const rows=keysFor?["ABCDEFG","HIJKLMN","OPQRSTU","VWXYZ<"]:["QWERTYUIOP","ASDFGHJKL","<ZXCVBNM"];
@@ -689,6 +720,7 @@ function buildKeys(){
 $("keys").onclick=e=>{const k=e.target.closest("button")?.dataset.k;if(!k)return;k==="back"?back():k==="go"?check():type(k)};
 addEventListener("keydown",e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||document.querySelector("dialog[open]"))return;
+  if(view==="home")return;
   if(view==="sudoku")return suKey(e);
   if(view==="safe")return wdKey(e);
   if(S.i>=N)return;
@@ -698,7 +730,7 @@ addEventListener("keydown",e=>{
 });
 
 /* ---------- sudoku: one grid a day, built from the date so everyone gets the same one */
-let view="cryptic",PUZ=null;
+let view="home",PUZ=null;
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const boxOf=i=>((i/27|0)*3)+((i%9)/3|0);
@@ -856,17 +888,56 @@ function wdKey(e){const u=S.wd;if(!u||u.done)return;
 $("wkeys").onclick=e=>{const k=e.target.closest("button")?.dataset.w;if(!k)return;k==="back"?wdBack():wdType(k)};
 $("wdEnter").onclick=wdEnter;$("wdHint").onclick=wdHint;
 $("wdAgain").onclick=()=>{S.wd=freshWd();wdSay("");commitWd();scrollTo(0,0)};
-const VIEWS={cryptic:["viewCryptic","tabCryptic"],sudoku:["viewSudoku","tabSudoku"],safe:["viewSafe","tabSafe"]};
-const HASH={cryptic:"cryptic",sudoku:"sudoku",safe:"safecracker"};
-const fromHash=()=>location.hash==="#sudoku"?"sudoku":location.hash==="#safecracker"?"safe":"cryptic";
+/* ---------- stars: a running record of the best score per game per day, and the home screen that shows it */
+const LKEY="clue-noir-stars";
+const cryLeft=()=>{const u=S.cur;return u?Math.max(1,3-((u.t?1:0)+(u.d?1:0)+u.n)):3};
+const GAMES=[
+  {k:"cryptic",name:"Cryptic",what:()=>`Rated ${CASES[0].r}/10`,
+   started:()=>!!S.cur&&(S.cur.L.some(Boolean)||S.cur.t||S.cur.d),done:()=>!!(S.cur&&S.cur.done),got:()=>S.res&&S.res[0]?S.res[0].stars:0,left:cryLeft},
+  {k:"sudoku",name:"Sudoku",what:()=>`Rated ${puzzle().rating}/10`,
+   started:()=>suOk(S.su)&&(S.su.h.length>0||S.su.g.some((v,i)=>v!==puzzle().puz[i])),done:()=>suOk(S.su)&&S.su.done,got:()=>Math.max(1,3-S.su.h.length),left:()=>suOk(S.su)?Math.max(1,3-S.su.h.length):3},
+  {k:"safe",name:"Safecracker",what:()=>"Six tries",
+   started:()=>wdOk(S.wd)&&(S.wd.g.length>0||S.wd.h.length>0||!!S.wd.cur),done:()=>wdOk(S.wd)&&S.wd.done,got:()=>wdStars(S.wd),
+   left:()=>{if(!wdOk(S.wd))return 3;const n=S.wd.g.length+1;return Math.max(1,(n<=3?3:n<=5?2:1)-S.wd.h.length)}}
+];
+function ledger(){try{return JSON.parse(localStorage.getItem(LKEY))||{}}catch(e){return {}}}
+function bank(){
+  const L=ledger(),cur=Array.isArray(L[TODAY])?L[TODAY]:[0,0,0];
+  L[TODAY]=GAMES.map((g,i)=>Math.max(cur[i]||0,g.done()?g.got():0));
+  try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}
+  return L;
+}
+function renderHome(){
+  const L=bank(),best=L[TODAY]||[0,0,0];let left=0;
+  $("homeTab").textContent=`Today's case file · ${DATE}`;
+  $("hlist").innerHTML=GAMES.map((g,i)=>{
+    const done=g.done(),got=done?g.got():0,b=Math.max(best[i]||0,got);
+    let stars,cap,status;
+    if(done){stars=starStr(b);cap=b?`${b} earned`:"none earned";status=got?"Solved":"Closed without stars"}
+    else if(b){stars=starStr(b);cap=`${b} earned`;status="Solved earlier. Replaying"}
+    else{const a=g.left();left+=a;stars="☆".repeat(a);cap=`${a} available`;status=g.started()?"In progress":"Not started"}
+    return `<button class="hrow" data-go="${g.k}" aria-label="${g.name}. ${status}. ${cap}."><b>${g.name}</b><span class="hs">${stars}<i>${cap}</i></span><small>${g.what()} · ${status}</small></button>`}).join("");
+  const today=best.reduce((t,v)=>t+(v||0),0),days=Object.keys(L).filter(d=>(L[d]||[]).some(v=>v>0));
+  const all=Object.values(L).reduce((t,d)=>t+(Array.isArray(d)?d.reduce((a,v)=>a+(v||0),0):0),0);
+  $("stToday").textContent=today;$("stLeft").textContent=left;$("stAll").textContent=all;
+  $("stAllLabel").textContent=days.length>1?`all time, over ${days.length} days`:"all time";
+  $("homeNote").textContent=GAMES.every(g=>g.done())?"Today's case file is closed. New puzzles arrive at midnight.":"Each game is worth up to three stars a day. Leads and hints use them up. New puzzles arrive at midnight.";
+  return {today,left,all};
+}
+$("hlist").onclick=e=>{const k=e.target.closest("button")?.dataset.go;if(k){try{location.hash=HASH[k]}catch(x){}show(k)}};
+$("homeBtn").onclick=()=>{try{location.hash="home"}catch(e){}show("home");scrollTo(0,0)};
+const VIEWS={home:["viewHome",null],cryptic:["viewCryptic","tabCryptic"],sudoku:["viewSudoku","tabSudoku"],safe:["viewSafe","tabSafe"]};
+const HASH={home:"home",cryptic:"cryptic",sudoku:"sudoku",safe:"safecracker"};
+const fromHash=()=>location.hash==="#sudoku"?"sudoku":location.hash==="#safecracker"?"safe":location.hash==="#cryptic"?"cryptic":"home";
 function show(v){
-  view=VIEWS[v]?v:"cryptic";hush();
-  for(const k in VIEWS){$(VIEWS[k][0]).hidden=k!==view;$(VIEWS[k][1]).setAttribute("aria-selected",String(k===view))}
-  if(view==="sudoku"){if(!suOk(S.su))S.su=freshSu();renderSu()}
+  view=VIEWS[v]?v:"home";hush();
+  for(const k in VIEWS){$(VIEWS[k][0]).hidden=k!==view;if(VIEWS[k][1])$(VIEWS[k][1]).setAttribute("aria-selected",String(k===view))}
+  if(view==="home"){const t=renderHome();if(S.set.voice)tell(`Home. ${t.today} of 9 stars earned today, ${t.left} still to win. ${t.all} stars all time.`)}
+  else if(view==="sudoku"){if(!suOk(S.su))S.su=freshSu();renderSu()}
   else if(view==="safe"){if(!wdOk(S.wd))S.wd=freshWd();renderWd()}
   else render();
 }
-for(const k in VIEWS)$(VIEWS[k][1]).onclick=()=>{try{location.hash=HASH[k]}catch(e){}show(k)};
+for(const k in VIEWS)if(VIEWS[k][1])$(VIEWS[k][1]).onclick=()=>{try{location.hash=HASH[k]}catch(e){}show(k)};
 addEventListener("hashchange",()=>{const v=fromHash();if(v!==view)show(v)});
 
 /* ---------- help: a tab per game, each with a step-by-step animated explainer */
@@ -952,7 +1023,7 @@ $("help").addEventListener("close",()=>{players.C.stop();players.S.stop();player
 })();
 /* when hosted as its own site, keep a copy for offline play; refused (harmlessly) inside Claude */
 try{if(!window.claude&&"serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
-function start(d){const l=load();S=valid(d)?d:(valid(l)?l:blank());if(l&&S!==l&&S!==d){if(l.su)S.su=l.su;if(l.wd)S.wd=l.wd;if(l.set)S.set=l.set}S.set=Object.assign({},DEF,S.set||loadSet());window.claude?.hot?.snapshot(()=>S);render();if(fromHash()!=="cryptic")show(fromHash())}
+function start(d){const l=load();S=valid(d)?d:(valid(l)?l:blank());if(l&&S!==l&&S!==d){if(l.su)S.su=l.su;if(l.wd)S.wd=l.wd;if(l.set)S.set=l.set}S.set=Object.assign({},DEF,S.set||loadSet());window.claude?.hot?.snapshot(()=>S);render();show(fromHash())}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>
 </body>
