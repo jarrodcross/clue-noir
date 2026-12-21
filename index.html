@@ -104,11 +104,9 @@ h1{font:400 46px/0.95 var(--display);margin:0;color:#ffd98a;text-shadow:0 0 5px 
 .hnote{margin:0;font-size:14px;color:var(--dim)}
 .welcome{background:var(--paper);color:var(--ink);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
 .welcome p{margin:0}.welcome .acts{display:flex;gap:8px;flex-wrap:wrap}.welcome .plain{background:none;border-color:var(--ink);color:var(--ink)}.welcome .primary{box-shadow:none}
-.share{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.share button{min-height:46px}.share span{font-size:14px;color:var(--lamp)}
-.sharebox{width:100%;background:var(--desk);color:var(--bone);border:1px solid #4a5263;border-radius:4px;padding:10px;font:400 14px/1.5 var(--ui);resize:none}
 .report{color:var(--lamp);white-space:nowrap}
 .lv .welcome{background:#fff;color:#000;border:3px solid #ffd24a}.lv .welcome .plain{background:#fff;color:#000;border-color:#000}
-.lv .share span,.lv .report{color:#ffd24a}.lv .sharebox{background:#000;color:#fff;border-color:#fff;font-size:17px}
+.lv .report{color:#ffd24a}
 .rank{background:var(--desk);border:1px solid #2a3140;border-top:3px solid var(--lamp);border-radius:4px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px}
 .rk-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 .rk-top .label{display:block;margin:0}
@@ -144,11 +142,6 @@ h1{font:400 46px/0.95 var(--display);margin:0;color:#ffd98a;text-shadow:0 0 5px 
   <div class="tab" id="homeTab">Today's case file</div>
   <div class="sheet"><div class="hlist" id="hlist"></div><div class="stamp" id="perfect" hidden>Perfect day</div></div>
 </section>
-<div class="share">
-  <button class="plain" id="shareBtn">Copy today's result</button>
-  <span id="shareMsg" role="status"></span>
-</div>
-<textarea id="shareBox" class="sharebox" rows="6" readonly aria-label="Today's result, ready to copy" hidden></textarea>
 <p class="hnote" id="homeNote">Each game is worth up to three stars a day. New puzzles arrive at midnight.</p>
 </div>
 <div class="view" id="viewCryptic" role="tabpanel" aria-labelledby="tabCryptic" hidden>
@@ -969,7 +962,7 @@ function renderHome(){
   if(seen!==null&&st.ri>Number(seen)){promo.textContent=`Promoted to ${rk[0]}.`;promo.hidden=false;tone("good")}
   if(seen===null||st.ri!==Number(seen)){try{localStorage.setItem(RKEY,String(st.ri))}catch(e){}}
   $("perfect").hidden=today<9;
-  $("welcome").hidden=welcomed()||all>0;$("shareMsg").textContent="";$("shareBox").hidden=true;
+  $("welcome").hidden=welcomed()||all>0;
   $("homeNote").textContent=(today>=9?"A perfect day: all 9 stars. ":GAMES.every(g=>g.done())?"Today's case file is closed. ":"Each game is worth up to three stars a day. Leads and hints use them up. ")+(st.perfect?`Perfect days so far: ${st.perfect}. `:"")+"New puzzles arrive at midnight.";
   return {today,left,all,rank:rk[0],streak:st.streak};
 }
@@ -984,17 +977,6 @@ function setReports(){
   $("fbLink").href=issue("Feedback: ","What would you like to tell us?\n\n\n---\nDevice and browser (optional): ");
 }
 setReports();
-function resultText(){
-  const L=bank(),best=L[TODAY]||[0,0,0],st=standing(L);
-  const line=(g,i)=>{const b=best[i]||0;let t=g.done()||b?starStr(Math.max(b,g.done()?g.got():0)):"not played";
-    if(g.k==="safe"&&wdOk(S.wd)&&S.wd.done)t+=S.wd.won?` (${S.wd.g.length} of 6 guesses)`:" (locked out)";return `${g.name}: ${t}`};
-  return [`Clue Noir · ${DATE}`,...GAMES.map(line),`${st.today} of 9 stars · ${st.streak} day streak · ${RANKS[st.ri][0]}`,PLAY].join("\n");
-}
-$("shareBtn").onclick=()=>{
-  const t=resultText(),box=$("shareBox"),msg=$("shareMsg");
-  const manual=()=>{box.value=t;box.hidden=false;box.focus();box.select();msg.textContent="Select the text below and copy it."};
-  try{navigator.clipboard.writeText(t).then(()=>{box.hidden=true;msg.textContent="Copied. Paste it into a message."},manual)}catch(e){manual()}
-};
 const WKEY="clue-noir-welcomed";
 function welcomed(){try{return !!localStorage.getItem(WKEY)}catch(e){return false}}
 function setWelcomed(){try{localStorage.setItem(WKEY,"1")}catch(e){}$("welcome").hidden=true}
