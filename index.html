@@ -98,23 +98,40 @@ h1{font:400 46px/0.95 var(--display);margin:0;color:#ffd98a;text-shadow:0 0 5px 
 .hrow .hs{grid-column:2;grid-row:1/3;text-align:right;font:400 21px/1.1 var(--type);letter-spacing:.1em;white-space:nowrap}
 .hrow .hs i{display:block;font:600 12px/1.4 var(--ui);font-style:normal;letter-spacing:0;color:#4a4338}
 .tally{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.tally div{background:var(--desk);border:1px solid #2a3140;border-top:3px solid var(--lamp);border-radius:4px;padding:10px 10px 12px}
-.tally b{display:block;font:400 30px/1.1 var(--display);color:var(--lamp);font-variant-numeric:tabular-nums}
+.tally div{background:var(--desk);border:1px solid #2a3140;border-radius:4px;padding:8px 10px 10px}
+.tally b{display:block;font:400 26px/1.1 var(--display);color:var(--lamp);font-variant-numeric:tabular-nums}
 .tally span{display:block;font-size:13px;line-height:1.3;color:var(--bone)}
 .hnote{margin:0;font-size:14px;color:var(--dim)}
+.rank{background:var(--desk);border:1px solid #2a3140;border-top:3px solid var(--lamp);border-radius:4px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px}
+.rk-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.rk-top .label{display:block;margin:0}
+.rk-top b{font:400 28px/1.05 var(--display);color:#ffd98a}
+.rk-top>span{font:400 14px/1.3 var(--type);color:var(--bone);text-align:right;white-space:nowrap}
+.rk-bar{height:8px;background:#2a3140;border-radius:4px;overflow:hidden}.rk-bar i{display:block;height:100%;width:0;background:var(--lamp);border-radius:4px;transition:width .5s}
+.rank p{margin:0;font-size:14px;color:var(--bone)}
+.rank .promo{color:var(--lamp);font-weight:600}
+.hm .stamp{margin:12px 4px 2px auto;font-size:20px}
+.lv .rank{background:#000;border-color:#fff;border-top-color:#ffd24a}.lv .rk-top b{font:700 28px/1.1 var(--ui);color:#ffd24a}.lv .rk-top>span,.lv .rank p{color:#fff;font:600 16px/1.3 var(--ui)}
+.lv .rk-bar{background:#fff;height:12px}.lv .rk-bar i{background:#ffd24a;border-right:3px solid #000}.lv .rank .promo{color:#ffd24a}
 .lv .hrow{background:#fff;border:3px solid #000;color:#000}.lv .hrow b{font:700 22px/1.2 var(--ui)}.lv .hrow small,.lv .hrow .hs i{color:#000;font-size:15px}
 .lv .hrow .hs{font-family:var(--ui);font-weight:700}
-.lv .tally div{background:#000;border-color:#fff;border-top-color:#ffd24a}.lv .tally b{font:700 30px/1.1 var(--ui);color:#ffd24a}.lv .tally span{color:#fff;font-size:15px}.lv .hnote{color:#fff;font-size:16px}
+.lv .tally div{background:#000;border-color:#fff}.lv .tally b{font:700 30px/1.1 var(--ui);color:#ffd24a}.lv .tally span{color:#fff;font-size:15px}.lv .hnote{color:#fff;font-size:16px}
 </style>
 <div class="view" id="viewHome">
-<section class="tally" aria-label="Your stars">
+<section class="rank" aria-label="Your rank">
+  <div class="rk-top"><div><span class="label">Rank</span><b id="rkName">Rookie</b></div><span id="rkAll">0 stars all time</span></div>
+  <div class="rk-bar" aria-hidden="true"><i id="rkFill"></i></div>
+  <p id="rkNext"></p>
+  <p class="promo" id="rkPromo" role="status" hidden></p>
+</section>
+<section class="tally" aria-label="Today">
   <div><b id="stToday">0</b><span>earned today, of 9</span></div>
   <div><b id="stLeft">9</b><span>still to win today</span></div>
-  <div><b id="stAll">0</b><span id="stAllLabel">all time</span></div>
+  <div><b id="stStreak">0</b><span id="stStreakLabel">day streak</span></div>
 </section>
 <section class="folder hm">
   <div class="tab" id="homeTab">Today's case file</div>
-  <div class="sheet"><div class="hlist" id="hlist"></div></div>
+  <div class="sheet"><div class="hlist" id="hlist"></div><div class="stamp" id="perfect" hidden>Perfect day</div></div>
 </section>
 <p class="hnote" id="homeNote">Each game is worth up to three stars a day. New puzzles arrive at midnight.</p>
 </div>
@@ -552,7 +569,7 @@ body.lv::before{display:none}
       <p>Type letters, press Backspace to delete and Enter to submit.</p>
     </div>
     <h3>Home and stars</h3>
-    <p>Tap the Clue Noir logo at any time to go to the home screen. It shows the stars you have earned today, how many are still to be won, and your all-time total. Each game is worth up to three stars a day, and your best score for the day is the one that counts.</p>
+    <p>Tap the Clue Noir logo at any time to go to the home screen. It shows the stars you have earned today, how many are still to be won, your day streak and your rank. Each game is worth up to three stars a day, and your best score for the day is the one that counts. Your all-time total sets your rank: Rookie, then Gumshoe at 20 stars, Private Eye at 60, Detective at 150, Inspector at 350 and Chief Inspector at 700. A day streak counts the days in a row on which you earned at least one star, and earning all 9 in a day is a perfect day.</p>
     <h3>Low vision mode</h3>
     <p>Settings has a low vision mode with high contrast, very large text and bigger keys, for all three games. "Speak as I play" reads clues, squares, your entries and results aloud. In the cryptic game, "Spell clue" reads the clue letter by letter and "My answer" reads back what you have typed. Neither costs a star.</p>
     <h3>Credits</h3>
@@ -912,6 +929,17 @@ const GAMES=[
    started:()=>wdOk(S.wd)&&(S.wd.g.length>0||S.wd.h.length>0||!!S.wd.cur),done:()=>wdOk(S.wd)&&S.wd.done,got:()=>wdStars(S.wd),
    left:()=>{if(!wdOk(S.wd))return 3;const n=S.wd.g.length+1;return Math.max(1,(n<=3?3:n<=5?2:1)-S.wd.h.length)}}
 ];
+const RANKS=[["Rookie",0],["Gumshoe",20],["Private Eye",60],["Detective",150],["Inspector",350],["Chief Inspector",700]];
+const RKEY="clue-noir-rank";
+function standing(L){
+  const sum=d=>Array.isArray(L[d])?L[d].reduce((a,v)=>a+(v||0),0):0;
+  const all=Object.keys(L).reduce((t,d)=>t+sum(d),0);
+  let streak=0,d=sum(TODAY)>0?TODAY:TODAY-1;while(sum(d)>0){streak++;d--}
+  const days=Object.keys(L).map(Number).filter(x=>sum(x)>0).sort((a,b)=>a-b);let best=0,run=0,prev=null;
+  for(const x of days){run=prev!==null&&x===prev+1?run+1:1;best=Math.max(best,run);prev=x}
+  let ri=0;RANKS.forEach((r,i)=>{if(all>=r[1])ri=i});
+  return {all,streak,best,ri,perfect:days.filter(x=>sum(x)>=9).length,today:sum(TODAY)};
+}
 function ledger(){try{return JSON.parse(localStorage.getItem(LKEY))||{}}catch(e){return {}}}
 function bank(){
   const L=ledger(),cur=Array.isArray(L[TODAY])?L[TODAY]:[0,0,0];
@@ -929,12 +957,19 @@ function renderHome(){
     else if(b){stars=starStr(b);cap=`${b} earned`;status="Solved earlier. Replaying"}
     else{const a=g.left();left+=a;stars="☆".repeat(a);cap=`${a} available`;status=g.started()?"In progress":"Not started"}
     return `<button class="hrow" data-go="${g.k}" aria-label="${g.name}. ${status}. ${cap}."><b>${g.name}</b><span class="hs">${stars}<i>${cap}</i></span><small>${g.what()} · ${status}</small></button>`}).join("");
-  const today=best.reduce((t,v)=>t+(v||0),0),days=Object.keys(L).filter(d=>(L[d]||[]).some(v=>v>0));
-  const all=Object.values(L).reduce((t,d)=>t+(Array.isArray(d)?d.reduce((a,v)=>a+(v||0),0):0),0);
-  $("stToday").textContent=today;$("stLeft").textContent=left;$("stAll").textContent=all;
-  $("stAllLabel").textContent=days.length>1?`all time, over ${days.length} days`:"all time";
-  $("homeNote").textContent=GAMES.every(g=>g.done())?"Today's case file is closed. New puzzles arrive at midnight.":"Each game is worth up to three stars a day. Leads and hints use them up. New puzzles arrive at midnight.";
-  return {today,left,all};
+  const st=standing(L),today=st.today,all=st.all,rk=RANKS[st.ri],nx=RANKS[st.ri+1];
+  $("stToday").textContent=today;$("stLeft").textContent=left;$("stStreak").textContent=st.streak;
+  $("stStreakLabel").textContent="day streak"+(st.best>st.streak?`, best ${st.best}`:"");
+  $("rkName").textContent=rk[0];$("rkAll").textContent=`${all} ${all===1?"star":"stars"} all time`;
+  $("rkFill").style.width=(nx?Math.min(100,(all-rk[1])/(nx[1]-rk[1])*100):100)+"%";
+  $("rkNext").textContent=nx?`${nx[1]-all} more ${nx[1]-all===1?"star":"stars"} to ${nx[0]}.`:"Top rank reached.";
+  let seen=null;try{seen=localStorage.getItem(RKEY)}catch(e){}
+  const promo=$("rkPromo");promo.hidden=true;
+  if(seen!==null&&st.ri>Number(seen)){promo.textContent=`Promoted to ${rk[0]}.`;promo.hidden=false;tone("good")}
+  if(seen===null||st.ri!==Number(seen)){try{localStorage.setItem(RKEY,String(st.ri))}catch(e){}}
+  $("perfect").hidden=today<9;
+  $("homeNote").textContent=(today>=9?"A perfect day: all 9 stars. ":GAMES.every(g=>g.done())?"Today's case file is closed. ":"Each game is worth up to three stars a day. Leads and hints use them up. ")+(st.perfect?`Perfect days so far: ${st.perfect}. `:"")+"New puzzles arrive at midnight.";
+  return {today,left,all,rank:rk[0],streak:st.streak};
 }
 $("hlist").onclick=e=>{const k=e.target.closest("button")?.dataset.go;if(k){try{location.hash=HASH[k]}catch(x){}show(k)}};
 $("homeBtn").onclick=()=>{try{location.hash="home"}catch(e){}show("home");scrollTo(0,0)};
@@ -944,7 +979,7 @@ const fromHash=()=>location.hash==="#sudoku"?"sudoku":location.hash==="#safecrac
 function show(v){
   view=VIEWS[v]?v:"home";hush();
   for(const k in VIEWS){$(VIEWS[k][0]).hidden=k!==view;if(VIEWS[k][1])$(VIEWS[k][1]).setAttribute("aria-selected",String(k===view))}
-  if(view==="home"){const t=renderHome();if(S.set.voice)tell(`Home. ${t.today} of 9 stars earned today, ${t.left} still to win. ${t.all} stars all time.`)}
+  if(view==="home"){const t=renderHome();if(S.set.voice)tell(`Home. Rank: ${t.rank}. ${t.today} of 9 stars earned today, ${t.left} still to win. ${t.all} stars all time. Day streak ${t.streak}.`)}
   else if(view==="sudoku"){if(!suOk(S.su))S.su=freshSu();renderSu()}
   else if(view==="safe"){if(!wdOk(S.wd))S.wd=freshWd();renderWd()}
   else render();
