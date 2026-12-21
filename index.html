@@ -433,13 +433,27 @@ body.lv::before{display:none}
 .htabs [aria-selected="true"]{background:rgba(240,181,74,.12);border-color:#3a4252;color:var(--lamp);box-shadow:inset 0 -3px 0 var(--lamp)}
 .hpanel{display:flex;flex-direction:column;gap:14px}
 .vid{display:flex;flex-direction:column;gap:8px}
-.vstage{position:relative;height:210px;overflow:hidden;background:var(--paper);color:var(--ink);border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px;font-family:var(--type)}
-.vcap{min-height:4.5em;margin:0;font-size:16px}
+.vstage{position:relative;height:216px;overflow:hidden;background:var(--paper);color:var(--ink);border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px;font-family:var(--type)}
+.vcap{min-height:3em;margin:0;font-size:17px}
 .vbar{height:4px;background:#2a3140;border-radius:2px}.vbar i{display:block;height:100%;width:0;background:var(--lamp);border-radius:2px;transition:width .3s}
 .vctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .vctl button{min-height:44px;min-width:44px;padding:0 14px}.vctl .primary{box-shadow:none;min-width:84px}
 .vctl [aria-pressed="true"]{background:var(--bone);color:var(--night);border-color:var(--bone)}
-.vcount{margin-left:auto;font:400 13px/1 var(--type);color:var(--dim);white-space:nowrap}
+.vstage{cursor:pointer}
+.vdots{display:flex;justify-content:center;gap:2px}
+.vdot{width:26px;height:30px;padding:0;background:none;border:0;display:grid;place-items:center}
+.vdot i{width:10px;height:10px;border-radius:50%;border:2px solid var(--dim)}
+.vdot.seen i{background:var(--dim)}.vdot.now i{background:var(--lamp);border-color:var(--lamp);transform:scale(1.25)}
+.vfin{display:flex;gap:8px;flex-wrap:wrap}.vfin button{min-height:46px}.vfin .primary{flex:1 1 auto;box-shadow:none}
+.v-btns{display:flex;gap:5px;flex-wrap:nowrap;justify-content:center}
+.v-btn{font:600 11px/1 var(--ui);white-space:nowrap;border:2px solid var(--ink);border-radius:4px;padding:6px 6px;background:rgba(255,255,255,.4)}
+.v-btn.on{background:var(--lamp);box-shadow:0 0 0 3px rgba(28,24,19,.25);animation:vpulse 1s 2}
+@keyframes vpulse{50%{box-shadow:0 0 0 7px rgba(240,181,74,.45)}}
+.v-done{font:400 22px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--stamp);border:4px double var(--stamp);padding:10px 14px 8px;border-radius:4px;transform:rotate(-6deg)}
+.v-grid.sm{grid-template-columns:repeat(9,15px)}.v-grid.sm span{height:15px;font-size:10px;padding-top:1px}.v-grid.sm .pm{font-size:6px}
+.lv .vdot i{border-color:#fff}.lv .vdot.seen i{background:#fff}.lv .vdot.now i{background:#ffd24a;border-color:#ffd24a}
+.lv .v-btn{background:#fff;font-size:12px}.lv .v-btn.on{background:#ffd24a}
+.lv .v-done{color:#000;border-color:#000;font-family:var(--ui);font-weight:700}
 .v-clue{font-size:21px;line-height:1.4;text-align:center;max-width:300px}.v-clue .len{opacity:.65}
 .v-mark{font-weight:400;border-bottom:3px solid var(--stamp);box-shadow:inset 0 -9px 0 rgba(176,39,28,.25)}
 .v-sig{font-weight:400;outline:2px solid var(--ink);outline-offset:2px}.v-fod{font-weight:400;border-bottom:3px double var(--ink)}
@@ -487,19 +501,8 @@ body.lv::before{display:none}
       <button role="tab" id="helpTabW" aria-selected="false" aria-controls="helpW">Safecracker</button>
     </div>
     <div class="hpanel" id="helpC" role="tabpanel" aria-labelledby="helpTabC">
-      <h3>Watch: solving a cryptic clue</h3>
-      <div class="vid" id="vidC">
-        <div class="vstage" id="vsC" aria-hidden="true"></div>
-        <p class="vcap" id="vcC" aria-live="polite"></p>
-        <div class="vbar" aria-hidden="true"><i id="vbC"></i></div>
-        <div class="vctl">
-          <button class="plain" data-v="prev" aria-label="Previous step">&lsaquo;</button>
-          <button class="primary" data-v="play">Play</button>
-          <button class="plain" data-v="next" aria-label="Next step">&rsaquo;</button>
-          <button class="plain" data-v="sound" aria-pressed="false">Voice off</button>
-          <span class="vcount" id="vnC">1 of 7</span>
-        </div>
-      </div>
+      <h3 id="hwC">Watch: solving a cryptic clue</h3>
+      <div class="vid" id="vidC"></div>
       <h3>How to play</h3>
       <ol>
         <li>Each day brings one new cryptic clue. Mondays are the easiest and the week gets harder.</li>
@@ -527,19 +530,8 @@ body.lv::before{display:none}
       </dl>
     </div>
     <div class="hpanel" id="helpS" role="tabpanel" aria-labelledby="helpTabS" hidden>
-      <h3>Watch: playing sudoku</h3>
-      <div class="vid" id="vidS">
-        <div class="vstage" id="vsS" aria-hidden="true"></div>
-        <p class="vcap" id="vcS" aria-live="polite"></p>
-        <div class="vbar" aria-hidden="true"><i id="vbS"></i></div>
-        <div class="vctl">
-          <button class="plain" data-v="prev" aria-label="Previous step">&lsaquo;</button>
-          <button class="primary" data-v="play">Play</button>
-          <button class="plain" data-v="next" aria-label="Next step">&rsaquo;</button>
-          <button class="plain" data-v="sound" aria-pressed="false">Voice off</button>
-          <span class="vcount" id="vnS">1 of 6</span>
-        </div>
-      </div>
+      <h3 id="hwS">Watch: playing sudoku</h3>
+      <div class="vid" id="vidS"></div>
       <h3>The aim</h3>
       <p>Fill the grid so that every row, every column and every three by three box holds the digits 1 to 9, each exactly once. There is one new grid a day, and it has only one solution.</p>
       <h3>How to play</h3>
@@ -558,19 +550,8 @@ body.lv::before{display:none}
       <p>Arrow keys move between squares, 1 to 9 enter a digit, Backspace erases and N switches Notes on or off.</p>
     </div>
     <div class="hpanel" id="helpW" role="tabpanel" aria-labelledby="helpTabW" hidden>
-      <h3>Watch: cracking the safe</h3>
-      <div class="vid" id="vidW">
-        <div class="vstage" id="vsW" aria-hidden="true"></div>
-        <p class="vcap" id="vcW" aria-live="polite"></p>
-        <div class="vbar" aria-hidden="true"><i id="vbW"></i></div>
-        <div class="vctl">
-          <button class="plain" data-v="prev" aria-label="Previous step">&lsaquo;</button>
-          <button class="primary" data-v="play">Play</button>
-          <button class="plain" data-v="next" aria-label="Next step">&rsaquo;</button>
-          <button class="plain" data-v="sound" aria-pressed="false">Voice off</button>
-          <span class="vcount" id="vnW">1 of 5</span>
-        </div>
-      </div>
+      <h3 id="hwW">Watch: cracking the safe</h3>
+      <div class="vid" id="vidW"></div>
       <h3>The aim</h3>
       <p>The safe opens with a hidden five-letter word. You have six tries to find it. There is one new word a day.</p>
       <h3>How to play</h3>
@@ -1018,7 +999,7 @@ const WKEY="clue-noir-welcomed";
 function welcomed(){try{return !!localStorage.getItem(WKEY)}catch(e){return false}}
 function setWelcomed(){try{localStorage.setItem(WKEY,"1")}catch(e){}$("welcome").hidden=true}
 $("welOk").onclick=setWelcomed;
-$("welHelp").onclick=()=>{setWelcomed();helpTab("C");$("help").showModal()};
+$("welHelp").onclick=()=>{setWelcomed();helpTab("C");$("help").showModal();players.C.play()};
 /* new puzzles at midnight: if the date has changed while the game sat open, start the new day */
 function dayCheck(){const n=new Date();if(Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5)!==TODAY){try{sessionStorage.setItem("clue-noir-seen","1")}catch(e){}location.reload()}}
 setInterval(dayCheck,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)dayCheck()});addEventListener("focus",dayCheck);
@@ -1038,80 +1019,115 @@ function show(v){
 for(const k in VIEWS)if(VIEWS[k][1])$(VIEWS[k][1]).onclick=()=>{try{location.hash=HASH[k]}catch(e){}show(k)};
 addEventListener("hashchange",()=>{const v=fromHash();if(v!==view)show(v)});
 
-/* ---------- help: a tab per game, each with a step-by-step animated explainer */
+/* ---------- help: a tab per game, each with a short step-by-step explainer that ends on a clear finish card */
 const vclue=h=>`<div class="v-clue">${h} <span class="len">(5)</span></div>`;
-const vstars=(a,b)=>`<div class="v-row v-stars"><span>${a}</span>${b?`<span class="v-pop" style="animation-delay:1.9s">&rarr; ${b}</span>`:""}</div>`;
+const vstars=(a,b)=>`<div class="v-row v-stars"><span>${a}</span>${b?`<span class="v-pop" style="animation-delay:1.2s">&rarr; ${b}</span>`:""}</div>`;
+const vbtns=(names,on)=>`<div class="v-btns">${names.map(n=>`<span class="v-btn${n===on?" on":""}">${n}</span>`).join("")}</div>`;
+const vrow=(w,m,pop)=>`<div class="wrow" style="--t:34px">${w.split("").map((l,k)=>`<span class="wt ${({p:"placed",n:"near",o:"out"})[m[k]]||"cur"}">${pop?`<b class="v-pop" style="font-weight:400;animation-delay:${.3+k*.3}s">${l}</b>`:l}</span>`).join("")}</div>`;
 function vgrid(o={}){
   const val=(r,c)=>((3*(r%3)+(r/3|0)+c)%9)+1,blank=(r,c)=>r===4?c===4:((r*3+c*5)%4===0||(r+c)%5===0);
-  let h='<div class="v-grid">';
+  let h=`<div class="v-grid${o.sm?" sm":""}">`;
   for(let i=0;i<81;i++){const r=i/9|0,c=i%9,b=(r/3|0)*3+(c/3|0),cls=[c%3===2&&c<8?"bx":"",r%3===2&&r<8?"by":""];let t=blank(r,c)?"":val(r,c);
-    if(o.seq){if(r===o.row)cls.push("hl a1");else if(c===o.col)cls.push("hl a2");else if(b===o.box)cls.push("hl a3")}
+    if(r===o.row||c===o.col||b===o.box)cls.push("hl a1");
     if(o.sel!=null){const sr=o.sel/9|0,sc=o.sel%9;if(i===o.sel)cls.push("sel");else if(r===sr||c===sc||b===(sr/3|0)*3+(sc/3|0))cls.push("hl")}
-    if(o.fill&&i===o.sel){t=`<b class="v-pop" style="animation-delay:1.6s">${o.fill}</b>`;cls.push(o.bad?"bad":"new")}
+    if(o.fill&&i===o.sel){t=`<b class="v-pop" style="animation-delay:1s">${o.fill}</b>`;cls.push(o.bad?"bad":"new")}
     if(o.bad&&i===o.clash)cls.push("bad");
-    if(o.notes&&i===o.sel){t=`<b class="v-pop" style="animation-delay:1.4s">${o.notes}</b>`;cls.push("pm")}
+    if(o.notes&&i===o.sel){t=`<b class="v-pop" style="animation-delay:1s">${o.notes}</b>`;cls.push("pm")}
     h+=`<span class="${cls.join(" ").trim()}">${t}</span>`}
   return h+"</div>";
 }
-const vrow=(w,m,pop)=>`<div class="wrow" style="--t:34px">${w.split("").map((l,k)=>`<span class="wt ${({p:"placed",n:"near",o:"out"})[m[k]]||"cur"}">${pop?`<b class="v-pop" style="font-weight:400;animation-delay:${.3+k*.3}s">${l}</b>`:l}</span>`).join("")}</div>`;
+const SU_BTNS=["Notes","Erase","Hint","Check"];
+/* cap: one idea, about a dozen words. anim: when the step's animation ends (ms), so the step never moves on before it */
 const VID={
- C:[
-  {cap:"Every cryptic clue gives you two routes to the same answer.",html:vclue("Rough night for the object")},
-  {cap:"One end of the clue is a plain definition. Here it is \"the object\".",html:vclue('Rough night for <b class="v-mark">the object</b>')+'<div class="v-tags"><span class="v-tag v-in">Definition</span></div>'},
-  {cap:"The rest is wordplay. \"Rough\" is a signal to rearrange the letters of \"night\".",html:vclue('<b class="v-sig">Rough</b> <b class="v-fod">night</b> for the object')+'<div class="v-tags"><span class="v-tag v-in">Signal: rearrange</span><span class="v-tag v-in d2">Letters to use</span></div>'},
-  {cap:"Shuffle NIGHT and you get THING, which is an object. Both routes agree.",html:'<div class="v-tiles">'+[["T",4],["H",2],["I",-1],["N",-3],["G",-2]].map(([l,d])=>`<span style="--dx:${d*42}px">${l}</span>`).join("")+"</div>"},
-  {cap:"Type the answer on the keys, then press Check answer.",html:'<div class="v-slots">'+"THING".split("").map((l,k)=>`<span><b class="v-pop" style="animation-delay:${.4+k*.35}s">${l}</b></span>`).join("")+'</div><div class="v-stamp v-pop" style="animation-delay:2.5s">Case closed</div>'},
-  {cap:"Stuck? Buy a lead: the method, the definition or a letter. Each one costs a star.",html:'<div class="v-row"><span class="v-chip on">The method</span><span class="v-chip">The definition</span><span class="v-chip">A letter</span></div>'+vstars("★★★","★★☆")},
-  {cap:"One new clue arrives every day. Solve it without leads to keep all three stars.",html:vstars("★★★")}
- ],
- W:[
-  {cap:"The safe opens with a hidden five-letter word. You have six tries to find it.",html:vrow("     ","")+vrow("     ","")},
-  {cap:"Type any real five-letter word, then press Enter guess.",html:vrow("STRAW","",true)},
-  {cap:"A dark tile means the letter is in the right place. Here the word starts with S.",html:vrow("STRAW","poooo".replace(/o/g,"-"))},
-  {cap:"A dashed amber tile is in the word but in another place. A struck-out letter is not in the word.",html:vrow("STRAW","ponno")},
-  {cap:"Use what you learn for the next guess. Fewer guesses earn more stars.",html:vrow("STRAW","ponno")+vrow("SHARK","ppppp",true)+vstars("★★★")}
- ],
- S:[
-  {cap:"Fill the grid so that every row, every column and every box holds 1 to 9, each once.",dur:6000,html:vgrid({seq:true,row:1,col:6,box:3})},
-  {cap:"Tap an empty square. Its row, column and box light up to show what is already used.",html:vgrid({sel:40})},
-  {cap:"Work out the missing digit, then tap its number key to fill the square.",html:vgrid({sel:40,fill:9})},
-  {cap:"Not sure yet? Turn on Notes and pencil in the digits that could fit.",html:vgrid({sel:0,notes:"1 9"})},
-  {cap:"A digit that repeats in its row, column or box is marked at once. Check marks wrong squares for free.",html:vgrid({sel:40,fill:6,bad:true,clash:37})},
-  {cap:"A hint fills one square and costs a star. Solve the grid unaided to keep all three.",html:vstars("★★★","★★☆")+'<div class="v-row"><span class="v-chip on">Hint</span><span class="v-chip">Check</span></div>'}
- ]
+ C:{go:"cryptic",goLabel:"Play today's clue",sum:"You know how a cryptic clue works: a definition plus wordplay.",steps:[
+  {cap:"Every cryptic clue is two clues in one.",html:vclue("Rough night for the object")},
+  {cap:"One end is a plain definition.",html:vclue('Rough night for <b class="v-mark">the object</b>')+'<div class="v-tags"><span class="v-tag v-in">Definition</span></div>',anim:1100},
+  {cap:"The rest is wordplay that leads to the same answer.",html:vclue('<b class="v-fod">Rough night</b> for the object')+'<div class="v-tags"><span class="v-tag v-in">Wordplay</span></div>',anim:1100},
+  {cap:"A signal word names the trick. \"Rough\" means rearrange.",html:vclue('<b class="v-sig">Rough</b> night for the object')+'<div class="v-tags"><span class="v-tag v-in">Signal: rearrange</span></div>',anim:1100},
+  {cap:"Shuffle NIGHT and you get THING, an object.",html:'<div class="v-tiles">'+[["T",4],["H",2],["I",-1],["N",-3],["G",-2]].map(([l,d])=>`<span style="--dx:${d*42}px">${l}</span>`).join("")+"</div>",anim:2100},
+  {cap:"Type it on the keys, then press Check answer.",html:'<div class="v-slots">'+"THING".split("").map((l,k)=>`<span><b class="v-pop" style="animation-delay:${.3+k*.3}s">${l}</b></span>`).join("")+"</div>"+vbtns(["Buy a lead","Check answer"],"Check answer"),anim:2000},
+  {cap:"Stuck? Buy a lead. Each one costs a star.",html:vbtns(["Buy a lead","Check answer"],"Buy a lead")+vstars("★★★","★★☆"),anim:1600},
+  {cap:"A new clue arrives every day. Mondays are easiest.",html:'<div class="v-row">'+["M","T","W","T","F","S","S"].map((d,k)=>`<span class="v-num${k===0?" on":""}">${d}</span>`).join("")+"</div>"+vstars("★★★")}
+ ]},
+ S:{go:"sudoku",goLabel:"Play today's grid",sum:"You know the rule and the four buttons: Notes, Erase, Hint and Check.",steps:[
+  {cap:"Every row holds 1 to 9, once each.",html:vgrid({row:1}),anim:900},
+  {cap:"So does every column.",html:vgrid({col:6}),anim:900},
+  {cap:"And so does every box of nine squares.",html:vgrid({box:3}),anim:900},
+  {cap:"Tap a square to see what its row, column and box use.",html:vgrid({sel:40})},
+  {cap:"Work out the missing digit and tap its number key.",html:vgrid({sel:40,fill:9}),anim:1400},
+  {cap:"Notes pencils in digits you are not sure of.",html:vgrid({sm:true,sel:0,notes:"1 9"})+vbtns(SU_BTNS,"Notes"),anim:1400},
+  {cap:"A repeated digit is marked. Check marks wrong squares for free.",html:vgrid({sm:true,sel:40,fill:6,bad:true,clash:37})+vbtns(SU_BTNS,"Check"),anim:1400},
+  {cap:"A hint fills one square and costs a star.",html:vbtns(SU_BTNS,"Hint")+vstars("★★★","★★☆"),anim:1600}
+ ]},
+ W:{go:"safe",goLabel:"Crack today's safe",sum:"You can read the three marks. You have six tries to crack the safe.",steps:[
+  {cap:"Find the hidden five-letter word in six tries.",html:vrow("     ","")+vrow("     ","")},
+  {cap:"Type a real word, then press Enter guess.",html:vrow("STRAW","",true)+vbtns(["Reveal a letter","Enter guess"],"Enter guess"),anim:1900},
+  {cap:"A dark tile is the right letter in the right place.",html:vrow("STRAW","p----")},
+  {cap:"A dashed amber tile is in the word, but elsewhere.",html:vrow("STRAW","p-nn-")},
+  {cap:"A struck-out letter is not in the word.",html:vrow("STRAW","ponno")},
+  {cap:"Use the marks for your next guess. Fewer guesses, more stars.",html:vrow("STRAW","ponno")+vrow("SHARK","ppppp",true)+vstars("★★★"),anim:1900},
+  {cap:"Reveal a letter helps, but it costs a star.",html:vbtns(["Reveal a letter","Enter guess"],"Reveal a letter")+vstars("★★★","★★☆"),anim:1600}
+ ]}
 };
+const TKEY="clue-noir-tutorials";
+function tutState(){try{return JSON.parse(localStorage.getItem(TKEY))||{}}catch(e){return {}}}
+function tutSave(k,patch){const t=tutState();t[k]=Object.assign({},t[k],patch);try{localStorage.setItem(TKEY,JSON.stringify(t))}catch(e){}}
+const HT={C:["helpTabC","Cryptic","hwC","Watch: solving a cryptic clue"],S:["helpTabS","Sudoku","hwS","Watch: playing sudoku"],W:["helpTabW","Safecracker","hwW","Watch: cracking the safe"]};
+function markWatched(){const t=tutState();for(const k in HT){const w=!!(t[k]&&t[k].done),[tab,name,h,title]=HT[k];
+  $(tab).textContent=name+(w?" ✓":"");$(tab).setAttribute("aria-label",name+(w?", tutorial watched":""));$(h).textContent=title+(w?" · Watched":"")}}
 const players={};
 function makePlayer(k){
-  const sc=VID[k],root=$("vid"+k),btn=root.querySelector('[data-v="play"]'),snd=root.querySelector('[data-v="sound"]');
-  const P={i:0,playing:false,sound:false,token:0};
+  const V=VID[k],sc=V.steps,root=$("vid"+k),saved=tutState()[k]||{};
+  root.innerHTML=`<div class="vstage" aria-hidden="true"></div><p class="vcap" aria-live="polite"></p>
+    <div class="vdots">${sc.map((_,i)=>`<button class="vdot" data-v="dot" data-i="${i}" aria-label="Go to step ${i+1} of ${sc.length}"><i></i></button>`).join("")}</div>
+    <div class="vctl"><button class="plain" data-v="prev" aria-label="Previous step">&lsaquo;</button><button class="primary" data-v="play">Play</button><button class="plain" data-v="next" aria-label="Next step">&rsaquo;</button><button class="plain" data-v="sound" aria-pressed="false">Voice off</button></div>
+    <div class="vfin" hidden><button class="primary" data-v="go">${V.goLabel}</button><button class="plain" data-v="again">Watch again</button></div>`;
+  const stage=root.querySelector(".vstage"),cap=root.querySelector(".vcap"),btn=root.querySelector('[data-v="play"]'),snd=root.querySelector('[data-v="sound"]'),ctl=root.querySelector(".vctl"),fin=root.querySelector(".vfin"),dots=[...root.querySelectorAll(".vdot")];
+  const P={i:Math.min(sc.length-1,Math.max(0,saved.i|0)),playing:false,sound:false,token:0,ended:false};
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
-  function draw(){$("vs"+k).innerHTML=sc[P.i].html;$("vc"+k).textContent=sc[P.i].cap;$("vb"+k).style.width=((P.i+1)/sc.length*100)+"%";$("vn"+k).textContent=`${P.i+1} of ${sc.length}`;btn.textContent=P.playing?"Pause":(P.i===sc.length-1?"Replay":"Play")}
+  const dur=x=>Math.max((x.anim||0)+1500,1800+x.cap.split(" ").length*300);
+  function draw(){
+    ctl.hidden=P.ended;fin.hidden=!P.ended;
+    dots.forEach((d,j)=>{d.classList.toggle("now",!P.ended&&j===P.i);d.classList.toggle("seen",P.ended||j<P.i)});
+    if(P.ended){stage.innerHTML='<div class="v-done v-pop">Tutorial complete</div>';cap.textContent=V.sum;return}
+    stage.innerHTML=sc[P.i].html;cap.textContent=sc[P.i].cap;btn.textContent=P.playing?"Pause":"Play";
+  }
+  function finish(){
+    P.playing=false;P.token++;P.ended=true;draw();tutSave(k,{done:true,i:0});markWatched();tone("good");
+    live("Tutorial complete. "+V.sum);if(P.sound||S.set.voice)speak("Tutorial complete. "+V.sum);
+  }
   async function run(){
     const my=++P.token;
     while(P.playing&&my===P.token){
-      draw();
-      await Promise.all([wait(sc[P.i].dur||4800),P.sound?speak(sc[P.i].cap):null]);
+      draw();tutSave(k,{i:P.i});
+      await Promise.all([wait(dur(sc[P.i])),P.sound?speak(sc[P.i].cap):null]);
       if(my!==P.token||!P.playing)return;
-      if(P.i===sc.length-1){P.playing=false;draw();return}
+      if(P.i===sc.length-1)return finish();
       P.i++;
     }
   }
   P.stop=()=>{if(P.playing||P.sound)hush();P.playing=false;P.token++;draw()};
-  P.go=n=>{P.stop();P.i=Math.max(0,Math.min(sc.length-1,n));draw();if(P.sound)speak(sc[P.i].cap)};
-  root.onclick=e=>{const v=e.target.closest("button")?.dataset.v;if(!v)return;
-    if(v==="prev")P.go(P.i-1);else if(v==="next")P.go(P.i+1);
+  P.go=n=>{P.stop();if(n>=sc.length)return finish();P.ended=false;P.i=Math.max(0,n);tutSave(k,{i:P.i});draw();if(P.sound)speak(sc[P.i].cap)};
+  P.play=()=>{P.stop();if(P.ended||P.i===sc.length-1){P.ended=false;P.i=0}P.playing=true;run()};
+  root.onclick=e=>{
+    if(e.target.closest(".vstage")){if(P.ended)return;const r=stage.getBoundingClientRect();return P.go(e.clientX-r.left<r.width*.35?P.i-1:P.i+1)}
+    const b=e.target.closest("button"),v=b&&b.dataset.v;if(!v)return;
+    if(v==="prev")P.go(P.i-1);else if(v==="next")P.go(P.i+1);else if(v==="dot")P.go(Number(b.dataset.i));
     else if(v==="sound"){P.sound=!P.sound;snd.setAttribute("aria-pressed",String(P.sound));snd.textContent=P.sound?"Voice on":"Voice off";if(!P.sound)hush();else if(!P.playing)speak(sc[P.i].cap)}
-    else if(P.playing)P.stop();else{if(P.i===sc.length-1)P.i=0;P.playing=true;run()}};
-  if(!(canBrowser))snd.hidden=true;
+    else if(v==="again")P.play();
+    else if(v==="go"){$("help").close();try{location.hash=HASH[V.go]}catch(x){}show(V.go);scrollTo(0,0)}
+    else if(P.playing)P.stop();else P.play();
+  };
+  if(!canBrowser)snd.hidden=true;
   draw();return P;
 }
 function helpTab(k){
   for(const x of ["C","S","W"]){$("help"+x).hidden=x!==k;$("helpTab"+x).setAttribute("aria-selected",String(x===k));players[x]&&players[x].stop()}
   $("help").scrollTop=0;
 }
-players.C=makePlayer("C");players.S=makePlayer("S");players.W=makePlayer("W");
+players.C=makePlayer("C");players.S=makePlayer("S");players.W=makePlayer("W");markWatched();
 $("helpTabC").onclick=()=>helpTab("C");$("helpTabS").onclick=()=>helpTab("S");$("helpTabW").onclick=()=>helpTab("W");
-$("help").addEventListener("close",()=>{players.C.stop();players.S.stop();players.W.stop()});
+$("help").addEventListener("close",()=>{for(const x in players){const P=players[x];P.stop();if(P.ended){P.ended=false;P.i=0;P.stop()}}});
 /* opening screen: the bar fills as the page's files arrive, then the screen fades; shown once per visit, skipped with a tap */
 (()=>{const sp=$("splash");if(!sp)return;
   const fill=$("splashFill"),t0=performance.now();let ready=false,gone=false,endAt=0;
