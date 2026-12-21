@@ -29,15 +29,27 @@ button:disabled{opacity:.38;cursor:default}
 </head>
 <body>
 <style>
-#splash{position:fixed;inset:0;z-index:50;background:#0b0a09;display:grid;place-items:center;transition:opacity .5s;cursor:pointer}
-#splash img{width:100%;height:100%;object-fit:cover}
-@media (min-aspect-ratio:3/4){#splash img{object-fit:contain}}
+#splash{position:fixed;inset:0;z-index:50;background:#0b0a09;overflow:hidden;transition:opacity .5s;cursor:pointer}
+/* the art box is sized like "cover" so the overlays below stay locked to the picture */
+#splash .art{position:absolute;left:50%;top:50%;width:max(100vw,calc(100vh*941/1672));aspect-ratio:941/1672;transform:translate(-50%,-50%)}
+@media (min-aspect-ratio:3/4){#splash .art{width:min(100vw,calc(100vh*941/1672))}}
+#splash img{display:block;width:100%;height:100%}
+#splash .track{position:absolute;left:16.05%;top:88.1%;width:68.12%;height:1.316%;border-radius:99px;background:#2a2928;overflow:hidden}
+#splash .fill{height:100%;width:0;border-radius:99px;background:linear-gradient(#ffd98a,#f0b54a);box-shadow:0 0 12px rgba(240,181,74,.7)}
+#splash .dot{position:absolute;top:92.64%;width:1.92%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:#80674a;box-shadow:0 0 0 .35vw #1a1b1c;animation:sdot 1.2s infinite}
+#splash .dot:nth-of-type(2){animation-delay:.2s}#splash .dot:nth-of-type(3){animation-delay:.4s}
+@keyframes sdot{0%,60%,100%{background:#80674a}20%{background:#fdc871}}
 #splash.off{opacity:0;pointer-events:none}
 .brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-shadow:inherit;cursor:pointer;text-align:left}
 .brand img{width:44px;height:44px;border-radius:10px;flex:none}
 @media (max-width:520px){.brand img{width:38px;height:38px;border-radius:9px}}
 </style>
-<div id="splash" role="img" aria-label="Clue Noir. A new case file every day. Loading today's case."><img src="splash.jpg" alt=""></div>
+<div id="splash" role="img" aria-label="Clue Noir. A new case file every day. Loading today's case.">
+  <div class="art"><img src="splash.jpg" alt="">
+    <div class="track"><div class="fill" id="splashFill"></div></div>
+    <span class="dot" style="left:46.01%"></span><span class="dot" style="left:49.95%"></span><span class="dot" style="left:53.99%"></span>
+  </div>
+</div>
 <script>try{if(sessionStorage.getItem("clue-noir-seen"))document.getElementById("splash").remove()}catch(e){}</script>
 <main>
 
@@ -1014,12 +1026,21 @@ function helpTab(k){
 players.C=makePlayer("C");players.S=makePlayer("S");players.W=makePlayer("W");
 $("helpTabC").onclick=()=>helpTab("C");$("helpTabS").onclick=()=>helpTab("S");$("helpTabW").onclick=()=>helpTab("W");
 $("help").addEventListener("close",()=>{players.C.stop();players.S.stop();players.W.stop()});
-/* opening screen: shown once per visit, for a moment, and skipped with a tap */
+/* opening screen: the bar fills as the page's files arrive, then the screen fades; shown once per visit, skipped with a tap */
 (()=>{const sp=$("splash");if(!sp)return;
-  const off=()=>{if(sp.classList.contains("off"))return;sp.classList.add("off");try{sessionStorage.setItem("clue-noir-seen","1")}catch(e){}setTimeout(()=>sp.remove(),600)};
-  sp.onclick=off;const img=sp.querySelector("img"),go=()=>setTimeout(off,1900);
-  if(img.complete)go();else{img.onload=go;img.onerror=off}
-  setTimeout(off,5000);
+  const fill=$("splashFill"),t0=performance.now();let ready=false,gone=false,endAt=0;
+  const off=()=>{if(gone)return;gone=true;sp.classList.add("off");try{sessionStorage.setItem("clue-noir-seen","1")}catch(e){}setTimeout(()=>sp.remove(),600)};
+  const loaded=new Promise(r=>document.readyState==="complete"?r():addEventListener("load",r,{once:true}));
+  const fonts=document.fonts&&document.fonts.ready?document.fonts.ready.catch(()=>{}):Promise.resolve();
+  Promise.all([loaded,fonts,new Promise(r=>setTimeout(r,1600))]).then(()=>{ready=true});
+  setTimeout(()=>{ready=true},6000);
+  const tick=now=>{
+    if(gone)return;
+    const t=now-t0;let p=.9*(1-Math.exp(-t/650));
+    if(ready){if(!endAt)endAt=now;p=p+(1-p)*Math.min(1,(now-endAt)/300);if(now-endAt>450)return off()}
+    fill.style.width=(p*100).toFixed(1)+"%";requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);sp.onclick=off;
 })();
 /* when hosted as its own site, keep a copy for offline play; refused (harmlessly) inside Claude */
 try{if(!window.claude&&"serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
