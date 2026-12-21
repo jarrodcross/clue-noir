@@ -32,6 +32,11 @@ Use **Code → Download ZIP** on the repository page. The game is plain HTML, CS
 | `scribble.wav` | Pencil sound played when a letter or number is entered |
 | `splash.jpg`, `icon.png`, `icon-512.png` | Opening screen and app icon |
 | `manifest.webmanifest`, `sw.js` | Make the game installable and playable offline |
+| `version.json` | The current build number, which the game checks to offer updates |
+
+## Updates
+
+An installed copy never needs reinstalling. It loads the latest files whenever it opens with a connection, and shows an "Update now" bar if a newer version arrives while it is open. The version number is at the bottom of Settings, with a "Check for updates" button.
 
 ## Feedback
 

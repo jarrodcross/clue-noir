@@ -81,9 +81,18 @@ h1{font:400 46px/0.95 var(--display);margin:0;color:#ffd98a;text-shadow:0 0 5px 
 .tabs button{flex:1 1 auto;min-height:44px;background:none;border:1px solid transparent;border-bottom:0;border-radius:6px 6px 0 0;padding:2px 4px 0;white-space:nowrap;font:400 13px/1 var(--type);letter-spacing:.03em;text-transform:uppercase;color:var(--dim)}
 .tabs [aria-selected="true"]{background:rgba(240,181,74,.12);border-color:#3a4252;color:var(--lamp);box-shadow:inset 0 -3px 0 var(--lamp)}
 .view{display:flex;flex-direction:column;gap:inherit}
+.update{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--paper);color:var(--ink);border-left:5px solid var(--lamp);border-radius:4px;padding:10px 12px}
+.update .primary{box-shadow:none;min-height:44px}
+.ver{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--dim)}
+.ver button{min-height:44px;font-size:14px}
+.lv .update{background:#fff;color:#000;border:3px solid #ffd24a}.lv .ver{color:#fff;font-size:16px}
 .lv .tabs{border-color:#fff}.lv .tabs button{font:600 15px/1 var(--ui);letter-spacing:0;text-transform:none;color:#fff;border-color:#fff}
 .lv .tabs [aria-selected="true"]{background:#ffd24a;color:#000;border-color:#ffd24a;box-shadow:none}
 </style>
+<div class="update" id="updateBar" role="status" hidden>
+  <span>A new version of Clue Noir is ready.</span>
+  <button class="primary" id="updateBtn">Update now</button>
+</div>
 <nav class="tabs" role="tablist" aria-label="Choose a game">
   <button role="tab" id="tabCryptic" aria-selected="false" aria-controls="viewCryptic">Cryptic</button>
   <button role="tab" id="tabSudoku" aria-selected="false" aria-controls="viewSudoku">Sudoku</button>
@@ -592,6 +601,7 @@ body.lv::before{display:none}
     <label class="opt" for="setKeys"><span>Pencil sound<small>Plays as you enter letters and numbers.</small></span><input type="checkbox" id="setKeys"></label>
     <label class="opt" for="setRate"><span>Reading speed<small>For Read clue aloud.</small></span>
       <select id="setRate"><option value="0.8">Slow</option><option value="1">Normal</option><option value="1.2">Fast</option></select></label>
+    <div class="ver"><span id="verText">Version</span><button class="plain" id="verCheck">Check for updates</button></div>
     <button class="plain" id="restart">Restart today's puzzle</button>
   </div>
 </dialog>
@@ -1126,6 +1136,25 @@ $("help").addEventListener("close",()=>{for(const x in players){const P=players[
   };
   requestAnimationFrame(tick);sp.onclick=off;
 })();
+/* versions: each release carries a build number; a newer one on the server shows an update bar, so nobody needs to reinstall */
+const BUILD=24,BUILT="21 Dec 2026";
+const FILES=["./","index.html","clues.js","words.txt","sw.js","manifest.webmanifest","version.json"];
+$("verText").textContent=`Version ${BUILD} · ${BUILT}`;
+async function latest(){try{const r=await fetch("version.json",{cache:"no-store"});if(!r.ok)return null;const j=await r.json();return Number(j.build)||null}catch(e){return null}}
+async function checkUpdate(manual){
+  const n=await latest(),newer=n!==null&&n>BUILD;
+  $("updateBar").hidden=!newer;
+  if(manual)$("verText").textContent=n===null?`Version ${BUILD} · could not check, are you offline?`:newer?`Version ${BUILD} · version ${n} is ready`:`Version ${BUILD} · you have the latest`;
+  return newer;
+}
+$("verCheck").onclick=()=>checkUpdate(true);
+$("updateBtn").onclick=async()=>{
+  const b=$("updateBtn");b.disabled=true;b.textContent="Updating…";
+  try{await Promise.all(FILES.map(f=>fetch(f,{cache:"reload"}).catch(()=>{})));const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)await reg.update().catch(()=>{})}catch(e){}
+  try{sessionStorage.setItem("clue-noir-seen","1")}catch(e){}
+  location.reload();
+};
+if(!window.claude){checkUpdate();setInterval(checkUpdate,600000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()})}
 /* when hosted as its own site, keep a copy for offline play; refused (harmlessly) inside Claude */
 try{if(!window.claude&&"serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 function start(d){const l=load();S=valid(d)?d:(valid(l)?l:blank());if(l&&S!==l&&S!==d){if(l.su)S.su=l.su;if(l.wd)S.wd=l.wd;if(l.set)S.set=l.set}S.set=Object.assign({},DEF,S.set||loadSet());window.claude?.hot?.snapshot(()=>S);render();show(fromHash())}
