@@ -1,0 +1,43 @@
+# Clue Noir
+
+A daily case file of puzzles with a film noir look. Three games, one new puzzle each per day:
+
+- **Cryptic** – five cryptic clues a day, each rated out of 10, with leads, a read-aloud button and explanations.
+- **Sudoku** – one 9×9 grid a day with notes, hints and mistake checking.
+- **Safecracker** – find the hidden five-letter word in six tries.
+
+Also included: help with animated explainers for each game, settings, a pencil entry sound, and a high-contrast low vision mode with spoken feedback.
+
+## Play
+
+**https://jarrodcross.github.io/clue-noir/**
+
+## Install on your phone
+
+1. Open the link above in Chrome (Android) or Safari (iPhone).
+2. Android: menu ⋮ → **Add to Home screen** (or **Install app**). iPhone: Share → **Add to Home Screen**.
+3. Open it from the new icon. After the first visit it also works offline.
+
+## Download the files
+
+Use **Code → Download ZIP** on the repository page. The game is plain HTML, CSS and JavaScript with no build step; it needs to be served over http(s) (for example with `python3 -m http.server`) rather than opened as a file, so the sound and word list can load.
+
+## Files
+
+| File | What it is |
+| --- | --- |
+| `index.html` | The whole game: markup, styles and script |
+| `words.txt` | Five-letter words accepted as Safecracker guesses |
+| `scribble.wav` | Pencil sound played when a letter or number is entered |
+| `splash.jpg`, `icon.png`, `icon-512.png` | Opening screen and app icon |
+| `manifest.webmanifest`, `sw.js` | Make the game installable and playable offline |
+
+## Notes
+
+- Progress and settings are saved in the browser on the device you play on.
+- The read-aloud features use the browser's built-in speech voice.
+
+## Credits
+
+- Pencil sound: "Pencil Scribble (9)" by JellyDaisies, from [Freesound](https://freesound.org/s/761665/), Creative Commons 0.
+- Safecracker guess list derived from the en_US Hunspell dictionary (SCOWL).

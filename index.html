@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clue Noir</title>
+<meta name="claude:search" content="Clue Noir is a daily puzzle page with a film noir detective look and three games on tabs: cryptic clues, sudoku and Safecracker. The cryptic game gives five rated crossword-style clues a day, sudoku gives one nine by nine number grid a day, and Safecracker is a five-letter word guessing game with six tries and marks for right and misplaced letters. It has help with animated explainers, settings, a pencil sound and a high-contrast low vision mode, and resembles a newspaper puzzle page.">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a0d12">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Limelight&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+/* Plan: one visual world, a desk at night. A lamp pool falls on a manila folder holding a clean typed sheet; round typewriter keys below. Everything else recedes into the dark. */
+:root{color-scheme:dark;--night:#0a0d12;--desk:#141922;--bone:#ddd5c4;--dim:#9a968e;--lamp:#f0b54a;--folder:#cfa968;--paper:#f3ead4;--ink:#1c1813;--stamp:#b0271c;
+--display:"Limelight","Rockwell","Georgia",serif;--type:"Special Elite","Courier New",monospace;--ui:"Barlow","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--night);color:var(--bone);font:400 16px/1.5 var(--ui)}
+body{min-height:100%;background:radial-gradient(ellipse 95% 520px at 50% 150px,rgba(240,181,74,.24),transparent 70%),var(--night)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+main{position:relative;max-width:520px;margin:0 auto;padding:22px 16px 14px;display:flex;flex-direction:column;gap:16px}
+button,select{font:600 15px/1.2 var(--ui);color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
+button:disabled{opacity:.38;cursor:default}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#splash{position:fixed;inset:0;z-index:50;background:#0b0a09;display:grid;place-items:center;transition:opacity .5s;cursor:pointer}
+#splash img{width:100%;height:100%;object-fit:cover}
+@media (min-aspect-ratio:3/4){#splash img{object-fit:contain}}
+#splash.off{opacity:0;pointer-events:none}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{width:44px;height:44px;border-radius:10px;flex:none}
+@media (max-width:520px){.brand img{width:38px;height:38px;border-radius:9px}}
+</style>
+<div id="splash" role="img" aria-label="Clue Noir. A new case file every day. Loading today's case."><img src="splash.jpg" alt=""></div>
+<script>try{if(sessionStorage.getItem("clue-noir-seen"))document.getElementById("splash").remove()}catch(e){}</script>
+<main>
+
+<style>
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+h1{font:400 46px/0.95 var(--display);margin:0;color:#ffd98a;text-shadow:0 0 5px rgba(255,200,110,.85),0 0 22px rgba(240,150,40,.6),0 0 60px rgba(240,120,20,.35)}
+.tag{margin:8px 0 0;font:400 14px/1.2 var(--type);color:var(--dim)}
+.tools{display:flex;gap:8px;padding-top:4px}
+.round{width:44px;height:44px;border-radius:50%;background:rgba(20,25,34,.85);border:1px solid #4a5263;display:grid;place-items:center;padding:0;font:400 20px/1 var(--type)}
+.round svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.progress{display:flex;align-items:center;gap:12px}
+.chips{display:flex;gap:5px;flex:1}
+.chip{flex:1;height:26px;display:grid;place-items:center;font:400 12px/1 var(--type);padding-top:2px;border:1px solid #2a3140;border-radius:3px;color:#7f8590;background:rgba(10,13,18,.6)}
+.chip.solved{background:var(--lamp);border-color:var(--lamp);color:var(--night)}
+.chip.lost{background:#3b1410;border-color:var(--stamp);color:#f0b9b2}
+.chip.now{border-color:var(--bone);color:var(--bone)}
+.score{font:400 14px/1 var(--type);white-space:nowrap;font-variant-numeric:tabular-nums}
+.score b{font-weight:400;color:var(--lamp)}
+</style>
+<header>
+  <div><div class="brand"><img src="icon.png" alt=""><h1>Clue Noir</h1></div><p class="tag">A new case file every day.</p></div>
+  <div class="tools">
+    <button class="round" id="openHelp" aria-label="How to play">?</button>
+    <button class="round" id="openSettings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></button>
+  </div>
+</header>
+<style>
+.tabs{display:flex;gap:6px;border-bottom:1px solid #3a4252}
+.tabs button{flex:1 1 auto;min-height:44px;background:none;border:1px solid transparent;border-bottom:0;border-radius:6px 6px 0 0;padding:2px 4px 0;white-space:nowrap;font:400 13px/1 var(--type);letter-spacing:.03em;text-transform:uppercase;color:var(--dim)}
+.tabs [aria-selected="true"]{background:rgba(240,181,74,.12);border-color:#3a4252;color:var(--lamp);box-shadow:inset 0 -3px 0 var(--lamp)}
+.view{display:flex;flex-direction:column;gap:inherit}
+.lv .tabs{border-color:#fff}.lv .tabs button{font:600 15px/1 var(--ui);letter-spacing:0;text-transform:none;color:#fff;border-color:#fff}
+.lv .tabs [aria-selected="true"]{background:#ffd24a;color:#000;border-color:#ffd24a;box-shadow:none}
+</style>
+<nav class="tabs" role="tablist" aria-label="Choose a game">
+  <button role="tab" id="tabCryptic" aria-selected="true" aria-controls="viewCryptic">Cryptic</button>
+  <button role="tab" id="tabSudoku" aria-selected="false" aria-controls="viewSudoku">Sudoku</button>
+  <button role="tab" id="tabSafe" aria-selected="false" aria-controls="viewSafe">Safecracker</button>
+</nav>
+<div class="view" id="viewCryptic" role="tabpanel" aria-labelledby="tabCryptic">
+<div class="progress">
+  <div class="chips" id="chips" aria-hidden="true"></div>
+  <div class="score"><b id="starCount">0</b> of 15 stars</div>
+</div>
+
+<style>
+.folder{position:relative;margin-top:30px;padding:14px 12px 18px;background:repeating-linear-gradient(-8deg,transparent 0 32px,rgba(70,45,10,.14) 32px 48px),linear-gradient(#d6b274,#bf985a);border-radius:0 10px 6px 6px;box-shadow:0 26px 44px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.3)}
+.tab{position:absolute;left:0;top:-28px;height:29px;padding:8px 18px 0;background:#d6b274;border-radius:8px 16px 0 0;font:400 13px/1 var(--type);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);white-space:nowrap}
+.sheet{position:relative;background:var(--paper);color:var(--ink);padding:20px 18px 16px;transform:rotate(-.7deg);box-shadow:0 2px 7px rgba(0,0,0,.3)}
+.sheet::before{content:"";position:absolute;top:-14px;right:28px;width:15px;height:44px;border:3px solid #7d838d;border-radius:9px;box-shadow:1px 1px 0 rgba(0,0,0,.25)}
+.meta{font:400 13px/1.7 var(--type);letter-spacing:.06em;text-transform:uppercase;padding-right:50px}
+.meta div+div{white-space:nowrap;margin-right:-50px}
+.redact{display:inline-block;width:9ch;height:1em;background:var(--ink);vertical-align:-2px}
+.meta em{font-style:normal;color:var(--stamp)}
+.meter{display:inline-flex;gap:2px;vertical-align:-1px;margin:0 6px 0 2px}
+.meter i{width:7px;height:11px;border:1px solid var(--ink)}
+.meter i.on{background:var(--ink)}
+.clue{font:400 25px/1.4 var(--type);margin:12px 0 10px;text-wrap:balance}
+.big .clue{font-size:31px}
+.clue mark{background:none;color:inherit;box-shadow:inset 0 -9px 0 rgba(176,39,28,.28);border-bottom:2px solid var(--stamp)}
+.clue .len{white-space:nowrap;opacity:.65}
+.say{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:0 12px 0 10px;background:none;border:1.5px solid var(--ink);border-radius:20px;color:var(--ink);font:400 13px/1 var(--type);letter-spacing:.06em;text-transform:uppercase}
+.say svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.say.on{background:var(--ink);color:var(--paper)}
+.slots{display:flex;flex-wrap:wrap;gap:12px 8px}
+.slot{flex:0 0 auto;width:min(42px,calc((100% - (var(--n,5) - 1)*8px)/var(--n,5)));height:48px;display:grid;place-items:center;font:400 30px/1 var(--type);padding-top:6px;border-bottom:3px solid var(--ink)}
+.slot.next{border-color:#c2760d;box-shadow:0 5px 0 -2px rgba(194,118,13,.35)}
+.slot.locked{color:var(--stamp)}
+.slots.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.note{min-height:21px;margin:12px 0 0;font:400 14px/1.5 var(--type);color:var(--stamp)}
+.stamp{display:block;width:max-content;margin:14px 4px 4px auto;font:400 24px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--stamp);border:4px double var(--stamp);padding:8px 12px 6px;border-radius:4px;transform:rotate(-11deg);opacity:.88;animation:stamp .28s ease-out}
+.stamp.cold{color:#4a4f58;border-color:#4a4f58}
+@keyframes stamp{from{transform:rotate(-11deg) scale(2.4);opacity:0}}
+</style>
+<div class="sr" id="live" aria-live="polite"></div>
+<section class="folder" id="folder">
+  <div class="tab" id="caseNo">Case 01</div>
+  <div class="sheet">
+    <div class="meta">
+      <div>Method: <span id="method"><span class="redact"></span></span></div>
+      <div>Difficulty <span class="meter" id="meter" aria-hidden="true"></span><span id="rating">0/10</span></div>
+    </div>
+    <p class="clue" id="clue"></p>
+    <div class="aids">
+    <button class="say" id="say" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l5 4V6l-5 4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span id="sayLabel">Read clue aloud</span></button>
+    <button class="say" id="spell" aria-label="Spell the clue letter by letter" hidden>Spell clue</button>
+    <button class="say" id="readAns" aria-label="Read my answer so far" hidden>My answer</button>
+    </div>
+    <div class="slots" id="slots" role="group" aria-label="Your answer"></div>
+    <p class="note" id="msg" role="status"></p>
+    <div class="stamp" id="stamp" hidden>Case closed</div>
+  </div>
+</section>
+
+<style>
+.debrief{background:var(--desk);border:1px solid #2a3140;border-top:3px solid var(--lamp);padding:14px 16px 16px;border-radius:4px}
+.label{margin:0 0 6px;font:400 12px/1.3 var(--type);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.debrief p{margin:0 0 12px}
+.stars{color:var(--lamp);letter-spacing:.15em}
+.primary{background:var(--lamp);color:var(--night);border:0;border-radius:4px;padding:13px 20px;box-shadow:0 0 22px rgba(240,181,74,.3)}
+.plain{background:rgba(20,25,34,.85);border:1px solid #4a5263;border-radius:4px;padding:12px 16px}
+.under{display:flex;gap:8px}.under button{flex:1;min-height:46px;padding:0 10px}.under .primary{box-shadow:none}
+.lead{display:block;width:100%;min-height:58px;text-align:left;background:rgba(10,13,18,.6);border:1px solid #4a5263;border-radius:4px;padding:10px 14px;font-weight:600;font-size:16px}
+.lead small{display:block;margin-top:3px;font-weight:400;font-size:13px;color:var(--dim)}
+.quit{display:block;min-height:44px;margin:0 auto;background:none;border:0;padding:8px 0;font-weight:400;font-size:15px;color:var(--bone);text-decoration:underline;text-underline-offset:3px}
+</style>
+<section class="debrief" id="solved" hidden>
+  <h2 class="label">Debrief</h2>
+  <p><span class="stars" id="stars"></span> <strong id="verdict"></strong></p>
+  <p id="explain"></p>
+  <button class="primary" id="next">Next case</button>
+</section>
+
+
+<style>
+.dock{position:sticky;bottom:0;z-index:3;display:flex;flex-direction:column;gap:9px;margin:0 -6px;padding:14px 6px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(10,13,18,0),var(--night) 14px)}
+.keys{display:flex;flex-direction:column;gap:7px;align-items:center}
+.note:empty{display:none}
+@media (max-width:520px){.krow:last-child{justify-content:flex-start;padding-right:78px}}
+.krow{display:flex;gap:4px;justify-content:center;width:100%}
+.key{flex:1;max-width:46px;height:48px;padding:2px 0 0;border-radius:15px;background:radial-gradient(circle at 35% 28%,#343b48,#10141a 72%);border:2px solid #b7a98b;color:var(--paper);font:400 17px/1 var(--type);box-shadow:0 3px 0 #05070a,0 6px 10px rgba(0,0,0,.5);transition:transform .06s}
+.key:active{transform:translateY(2px)}
+.key.wide{flex:1.6;max-width:86px;border-radius:15px;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.key.go{background:var(--lamp);border-color:#ffe0a0;color:var(--night)}
+</style>
+<div class="dock" id="dock">
+  <div class="under"><button class="plain" id="openLeads">Buy a lead</button><button class="primary" id="checkBtn">Check answer</button></div>
+  <div class="keys" id="keys"></div>
+</div>
+
+<style>
+.end{background:var(--desk);border:1px solid #2a3140;border-top:3px solid var(--lamp);padding:22px 18px;border-radius:4px;margin-top:10px}
+.end h2{font:400 40px/1.05 var(--display);margin:4px 0 8px;color:#ffd98a;text-shadow:0 0 18px rgba(240,150,40,.5)}
+.end ol{padding:0;margin:16px 0 18px;list-style:none;display:grid;gap:7px}
+.end li{display:grid;grid-template-columns:1fr auto auto;gap:14px;font-family:var(--type);border-bottom:1px dashed #2f3746;padding-bottom:4px}
+.end li small{font-size:13px;color:var(--dim);align-self:center}
+.end .acts{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+<section class="end" id="end" hidden>
+  <div class="label" id="endKicker">Today's file closed. Your rank:</div>
+  <h2 id="rank"></h2>
+  <p id="total"></p>
+  <ol id="recap"></ol>
+  <p>A new case file arrives at midnight.</p>
+  <div class="acts"><button class="primary" id="again">Replay today's file</button></div>
+</section>
+</div>
+
+<style>
+.su .sheet{padding:10px;transform:none}.su .sheet::before{display:none}
+.grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border:2px solid var(--ink);background:var(--paper)}
+.cell{position:relative;aspect-ratio:1;min-width:0;padding:3px 0 0;border:0;border-right:1px solid rgba(28,24,19,.3);border-bottom:1px solid rgba(28,24,19,.3);border-radius:0;background:none;color:#1d4488;font:400 22px/1 var(--type);display:grid;place-items:center}
+.cell.bx{border-right:2px solid var(--ink)}.cell.by{border-bottom:2px solid var(--ink)}
+.cell.given{color:var(--ink);background:rgba(28,24,19,.09)}
+.cell.peer{background:rgba(240,181,74,.2)}.cell.given.peer{background:rgba(190,140,50,.3)}
+.cell.same{box-shadow:inset 0 0 0 2px rgba(28,24,19,.55)}
+.cell.sel{background:var(--lamp);box-shadow:inset 0 0 0 3px var(--ink)}
+.cell.hint{color:var(--stamp);font-style:italic}
+.cell.bad{color:var(--stamp);text-decoration:underline wavy;background:rgba(176,39,28,.16)}
+.cell:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+.pm{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);font:400 9px/1 var(--ui);color:#3a3a3a;place-items:center}
+.su-acts button{font-size:14px;padding:0 6px}
+.su-acts [aria-pressed="true"]{background:var(--bone);color:var(--night);border-color:var(--bone)}
+#pad{padding-right:0;justify-content:center}
+@media (max-width:520px){.su-acts{padding-right:78px}.su-acts button{font-size:13px;padding:0 2px}}
+.lv .cell{font:700 24px/1 var(--ui);color:#000;border-color:#000;padding:0}
+.lv .cell.given{background:#cfcfcf}.lv .cell.peer{background:#fff3c4}.lv .cell.given.peer{background:#cfcfcf}
+.lv .cell.sel{background:#ffd24a;box-shadow:inset 0 0 0 4px #000}
+.lv .cell.hint{color:#000;font-style:normal;text-decoration:underline double}
+.lv .cell.bad{color:#fff;background:#000;text-decoration:none}
+.lv .pm{font-size:10px;font-weight:700;color:#000}
+.lv .su-acts [aria-pressed="true"]{background:#ffd24a;color:#000;border-color:#ffd24a}
+</style>
+<div class="view" id="viewSudoku" role="tabpanel" aria-labelledby="tabSudoku" hidden>
+<section class="folder su" id="suFolder">
+  <div class="tab" id="suTab">Sudoku</div>
+  <div class="sheet">
+    <div class="grid" id="grid" role="group" aria-label="Sudoku grid, nine by nine"></div>
+    <p class="note" id="suMsg" role="status"></p>
+    <div class="stamp" id="suStamp" hidden>Case closed</div>
+  </div>
+</section>
+<section class="debrief" id="suDone" hidden>
+  <h2 class="label">Debrief</h2>
+  <p><span class="stars" id="suStars"></span> <strong>Grid solved.</strong></p>
+  <p id="suSummary"></p>
+  <button class="primary" id="suAgain">Replay today's grid</button>
+</section>
+<div class="dock" id="suDock">
+  <div class="keys"><div class="krow" id="pad"></div></div>
+  <div class="under su-acts">
+    <button class="plain" id="suNotes" aria-pressed="false">Notes</button>
+    <button class="plain" id="suErase">Erase</button>
+    <button class="plain" id="suHint">Hint</button>
+    <button class="primary" id="suCheck">Check</button>
+  </div>
+</div>
+</div>
+
+<style>
+.wd .sheet{padding:10px 10px 8px;transform:none}.wd .sheet::before{display:none}
+.wgrid{--t:46px;display:grid;gap:5px;justify-content:center}
+.wrow{display:grid;grid-template-columns:repeat(5,var(--t));gap:5px}
+.wt{height:var(--t);display:grid;place-items:center;padding-top:3px;font:400 22px/1 var(--type);border:2px solid rgba(28,24,19,.4);border-radius:3px;background:rgba(255,255,255,.35)}
+.wt.cur{border-color:var(--ink)}.wt.ghost{color:rgba(28,24,19,.38)}
+.wt.placed{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.wt.near{background:var(--lamp);border:3px dashed var(--ink)}
+.wt.out{background:none;border-color:rgba(28,24,19,.22);color:rgba(28,24,19,.5);text-decoration:line-through}
+.wrow.shake{animation:shake .35s}
+#wkeys .key{height:44px}
+.key.kp{background:var(--bone);color:var(--night);border-color:#fff}
+.key.kn{border:3px dashed var(--lamp);color:var(--lamp)}
+.key.ko{opacity:.3}
+@media (max-width:520px){.wgrid{--t:38px}}
+@media (max-width:520px) and (max-height:700px){.wgrid{--t:34px;gap:4px}.wrow{gap:4px}}
+.lv .wgrid{--t:40px}
+.lv .wt{font:700 24px/1 var(--ui);padding:0;border-color:#000;background:#fff}
+.lv .wt.placed{background:#000;color:#fff}.lv .wt.near{background:#ffd24a;border:4px dashed #000}
+.lv .wt.out{background:#d9d9d9;color:#000;border-color:#000;text-decoration:line-through}.lv .wt.ghost{color:#555}
+.lv #wkeys .key{height:50px}
+.lv .key.kp{background:#000;color:#fff;border-color:#fff}.lv .key.kn{background:#ffd24a;color:#000;border:3px dashed #000}.lv .key.ko{opacity:.35}
+</style>
+<div class="view" id="viewSafe" role="tabpanel" aria-labelledby="tabSafe" hidden>
+<section class="folder wd" id="wdFolder">
+  <div class="tab" id="wdTab">Safecracker</div>
+  <div class="sheet">
+    <div class="wgrid" id="wgrid" role="group" aria-label="Your guesses"></div>
+    <p class="note" id="wdMsg" role="status"></p>
+    <div class="stamp" id="wdStamp" hidden>Safe cracked</div>
+  </div>
+</section>
+<section class="debrief" id="wdDone" hidden>
+  <h2 class="label">Debrief</h2>
+  <p><span class="stars" id="wdStars"></span> <strong id="wdVerdict"></strong></p>
+  <p id="wdSummary"></p>
+  <button class="primary" id="wdAgain">Replay today's safe</button>
+</section>
+<div class="dock" id="wdDock">
+  <div class="under"><button class="plain" id="wdHint">Reveal a letter</button><button class="primary" id="wdEnter">Enter guess</button></div>
+  <div class="keys" id="wkeys"></div>
+</div>
+</div>
+
+<style>
+dialog{width:min(480px,calc(100% - 28px));max-height:86vh;padding:0;background:var(--desk);color:var(--bone);border:1px solid #4a5263;border-top:3px solid var(--lamp);border-radius:6px;overflow:auto}
+dialog::backdrop{background:rgba(4,6,9,.75)}
+.dl{padding:20px 18px 22px;display:flex;flex-direction:column;gap:14px}
+.dl h2{margin:0;font:400 30px/1 var(--display);color:#ffd98a}
+.dl h3{margin:6px 0 0;font:400 12px/1.3 var(--type);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.dl a{color:var(--lamp)}.lv .dl a{color:#ffd24a}
+.dl p,.dl ol{margin:0}.dl ol{padding-left:20px;display:grid;gap:6px}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.types{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0;font-size:15px}
+.types dt{font-family:var(--type);color:var(--lamp)}.types dd{margin:0}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:44px;border-bottom:1px solid #2a3140;padding-bottom:10px}
+.opt small{display:block;color:var(--dim);font-size:13px;line-height:1.35}
+.opt input{width:24px;height:24px;accent-color:var(--lamp);flex:none}
+.opt select{background:var(--night);border:1px solid #4a5263;border-radius:4px;padding:9px 8px;font-weight:400}
+@media (max-width:520px){main{padding:12px 12px 10px;gap:12px}h1{font-size:32px}.tag{display:none}.tools{padding-top:0}.round{width:44px;height:44px}.sheet{padding:16px 16px 12px}.clue{margin:10px 0}}
+@media (max-width:420px){.clue{font-size:22px}.big .clue{font-size:27px}.types{grid-template-columns:1fr;gap:2px}.types dd{margin-bottom:8px}}
+</style>
+<style>
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.aids{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+body.lv{background:#000;color:#fff;font-size:19px}
+body.lv::before{display:none}
+.lv h1{color:#ffd24a;text-shadow:none}
+.lv .tag,.lv .label,.lv .quit,.lv .opt small,.lv .end li small,.lv .dl h3{color:#fff}
+.lv .label,.lv .dl h3{font:600 16px/1.3 var(--ui);letter-spacing:0;text-transform:none}
+.lv .folder{background:#000;box-shadow:none;padding:0;margin-top:36px;border-radius:0}
+.lv .tag{display:none}.lv h1{font-size:32px}
+.lv .tab{background:#ffd24a;color:#000;font:600 16px/1 var(--ui);letter-spacing:0;text-transform:none;top:-36px;height:36px;padding-top:10px;border-radius:0;box-shadow:none}
+.lv .sheet{background:#fff;color:#000;transform:none;box-shadow:none;border:3px solid #ffd24a;padding:16px 14px}
+.lv .sheet::before{display:none}
+.lv .meta{font:600 16px/1.6 var(--ui);padding-right:0;letter-spacing:0;text-transform:none}
+.lv .meta em{color:#000;text-decoration:underline}
+.lv .redact,.lv .meter i.on{background:#000}.lv .meter i{border-color:#000}
+.lv .clue,.lv.big .clue{font:600 30px/1.25 var(--ui);text-wrap:wrap}
+.lv.big .clue{font-size:40px}
+.lv .clue mark{box-shadow:none;border:3px solid #000;border-radius:4px;padding:0 4px}
+.lv .clue .len{opacity:1}
+.lv .say{flex:1 1 auto;justify-content:center;font:600 16px/1 var(--ui);min-height:50px;padding:0 8px;border:3px solid #000;border-radius:8px;letter-spacing:0;text-transform:none;color:#000}
+.lv .meta{display:flex;flex-wrap:wrap;gap:0 16px}.lv .meta div+div{margin-right:0}.lv .aids{margin-bottom:12px}.lv .clue{margin:8px 0 10px}
+.lv .say.on{background:#000;color:#fff}
+.lv .slots{gap:6px;flex-wrap:wrap}
+.lv .slot{width:44px;height:54px;padding:0;font:700 32px/1 var(--ui);border:3px solid #000}
+.lv .slot.next{box-shadow:none;border:6px double #000;background:#ffd24a}
+.lv .slot.locked{color:#000;background:#d9d9d9;text-decoration:underline}
+.lv .note{font:600 18px/1.4 var(--ui);color:#000}
+.lv .stamp{font:700 22px/1 var(--ui);color:#000;border-color:#000;transform:none;opacity:1;animation:none;letter-spacing:0}
+.lv .lead,.lv .plain,.lv .round{background:#000;border:2px solid #fff;color:#fff;font-size:18px}
+.lv .lead small{color:#fff;font-size:15px}
+.lv .quit{font-size:18px}
+.lv .primary{background:#ffd24a;color:#000;box-shadow:none;font-size:20px;padding:16px 22px}
+.lv .debrief,.lv .end,.lv dialog{background:#000;border-color:#fff;color:#fff}
+.lv .debrief,.lv .end,.lv dialog{border-top-color:#ffd24a}
+.lv .chip{font:600 14px/1 var(--ui);height:32px;padding:0;border-color:#fff;color:#fff;background:#000}
+.lv .chip.solved{background:#ffd24a;border-color:#ffd24a;color:#000}.lv .chip.lost{background:#fff;color:#000}
+.lv .chip.now{outline:3px solid #ffd24a;outline-offset:1px}
+.lv .score,.lv .score b{font:600 16px/1 var(--ui);color:#fff}
+.lv .krow{gap:6px}
+.lv .dock{background:#000}.lv .keys{gap:6px}.lv .under button{min-height:52px}
+.lv .key{max-width:none;height:52px;padding:0;border-radius:8px;background:#fff;color:#000;border:2px solid #fff;box-shadow:none;font:700 26px/1 var(--ui)}
+.lv .key.wide{max-width:none;font-size:17px;text-transform:none;letter-spacing:0;border-radius:8px}
+.lv .key.go{background:#ffd24a;border-color:#ffd24a}
+.lv .types dt{color:#ffd24a;font:600 18px/1.4 var(--ui)}.lv .types{font-size:18px}
+.lv .stars{color:#ffd24a}
+.lv .dl h2,.lv .end h2{font:700 30px/1.1 var(--ui);color:#ffd24a;text-shadow:none}
+.lv .opt{border-color:#fff}.lv .opt input{width:30px;height:30px}
+.lv .end li{font-family:var(--ui);border-color:#fff}
+</style>
+<style>
+.htabs{display:flex;gap:6px;border-bottom:1px solid #3a4252}
+.htabs button{flex:1;min-height:44px;background:none;border:1px solid transparent;border-bottom:0;border-radius:6px 6px 0 0;padding:2px 4px 0;font:400 13px/1 var(--type);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;color:var(--dim)}
+.htabs [aria-selected="true"]{background:rgba(240,181,74,.12);border-color:#3a4252;color:var(--lamp);box-shadow:inset 0 -3px 0 var(--lamp)}
+.hpanel{display:flex;flex-direction:column;gap:14px}
+.vid{display:flex;flex-direction:column;gap:8px}
+.vstage{position:relative;height:210px;overflow:hidden;background:var(--paper);color:var(--ink);border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px;font-family:var(--type)}
+.vcap{min-height:4.5em;margin:0;font-size:16px}
+.vbar{height:4px;background:#2a3140;border-radius:2px}.vbar i{display:block;height:100%;width:0;background:var(--lamp);border-radius:2px;transition:width .3s}
+.vctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vctl button{min-height:44px;min-width:44px;padding:0 14px}.vctl .primary{box-shadow:none;min-width:84px}
+.vctl [aria-pressed="true"]{background:var(--bone);color:var(--night);border-color:var(--bone)}
+.vcount{margin-left:auto;font:400 13px/1 var(--type);color:var(--dim);white-space:nowrap}
+.v-clue{font-size:21px;line-height:1.4;text-align:center;max-width:300px}.v-clue .len{opacity:.65}
+.v-mark{font-weight:400;border-bottom:3px solid var(--stamp);box-shadow:inset 0 -9px 0 rgba(176,39,28,.25)}
+.v-sig{font-weight:400;outline:2px solid var(--ink);outline-offset:2px}.v-fod{font-weight:400;border-bottom:3px double var(--ink)}
+.v-tags{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.v-tag{font:600 13px/1 var(--ui);background:var(--ink);color:var(--paper);padding:6px 10px;border-radius:3px}
+.v-in{animation:vin .45s .6s both}.v-in.d2{animation-delay:1.6s}
+@keyframes vin{from{opacity:0;transform:translateY(8px)}}
+.v-pop{animation:vpop .35s both}
+@keyframes vpop{from{opacity:0;transform:scale(.3)}}
+.v-tiles{display:flex;gap:6px}
+.v-tiles span{width:36px;height:42px;display:grid;place-items:center;padding-top:4px;font-size:24px;border:2px solid var(--ink);border-radius:3px;background:#fffaf0;animation:vslide .9s 1.1s both}
+@keyframes vslide{from{transform:translateX(var(--dx))}}
+.v-slots{display:flex;gap:8px}.v-slots span{width:34px;height:42px;border-bottom:3px solid var(--ink);display:grid;place-items:center;font-size:26px}
+.v-slots b{font-weight:400}
+.v-stamp{font:400 18px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--stamp);border:4px double var(--stamp);padding:6px 10px 4px;border-radius:4px;transform:rotate(-8deg)}
+.v-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+.v-chip{font:600 14px/1 var(--ui);border:2px solid var(--ink);border-radius:4px;padding:9px 10px}.v-chip.on{background:var(--ink);color:var(--paper)}
+.v-stars{font-size:26px;letter-spacing:.12em}
+.v-num{font:400 13px/1 var(--type);border:1.5px solid var(--ink);border-radius:3px;padding:6px 7px 4px}.v-num.on{background:var(--ink);color:var(--paper)}
+.v-grid{display:grid;grid-template-columns:repeat(9,20px);border:2px solid var(--ink)}
+.v-grid span{position:relative;height:20px;display:grid;place-items:center;font:400 12px/1 var(--type);padding-top:2px;border-right:1px solid rgba(28,24,19,.3);border-bottom:1px solid rgba(28,24,19,.3)}
+.v-grid .bx{border-right:2px solid var(--ink)}.v-grid .by{border-bottom:2px solid var(--ink)}
+.v-grid .hl{background:rgba(240,181,74,.55)}
+.v-grid .a1{animation:vhl .5s .4s both}.v-grid .a2{animation:vhl .5s 1.7s both}.v-grid .a3{animation:vhl .5s 3s both}
+@keyframes vhl{from{background:transparent}}
+.v-grid .sel{background:var(--lamp);box-shadow:inset 0 0 0 2px var(--ink)}
+.v-grid .new{color:#1d4488;font-weight:700}
+.v-grid .bad{background:rgba(176,39,28,.25);color:var(--stamp);text-decoration:underline wavy}
+.v-grid .pm{font-size:7px;line-height:1;letter-spacing:1px;padding:0}
+.lv .htabs{border-color:#fff}.lv .htabs button{font:600 17px/1 var(--ui);letter-spacing:0;text-transform:none;color:#fff;border-color:#fff}
+.lv .htabs [aria-selected="true"]{background:#ffd24a;color:#000;border-color:#ffd24a;box-shadow:none}
+.lv .vstage{background:#fff;color:#000;font-family:var(--ui);border:3px solid #ffd24a}
+.lv .vcap{font-size:19px}.lv .vcount{color:#fff;font:600 15px/1 var(--ui)}.lv .vbar i{background:#ffd24a}
+.lv .v-clue{font-weight:700}.lv .v-mark{border-color:#000;box-shadow:none;outline:3px solid #000;outline-offset:2px}
+.lv .v-grid .hl{background:#ffe680}.lv .v-grid .sel{background:#ffd24a}.lv .v-grid .bad{background:#000;color:#fff;text-decoration:none}.lv .v-grid .new{color:#000}
+.lv .v-stamp{color:#000;border-color:#000;font-family:var(--ui);font-weight:700}
+.lv .vctl [aria-pressed="true"]{background:#ffd24a;color:#000;border-color:#ffd24a}
+</style>
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="dl">
+    <div class="dhead"><h2 id="helpTitle">How to play</h2><button class="plain" data-close>Close</button></div>
+    <div class="htabs" role="tablist" aria-label="Choose a game's help">
+      <button role="tab" id="helpTabC" aria-selected="true" aria-controls="helpC">Cryptic</button>
+      <button role="tab" id="helpTabS" aria-selected="false" aria-controls="helpS">Sudoku</button>
+      <button role="tab" id="helpTabW" aria-selected="false" aria-controls="helpW">Safecracker</button>
+    </div>
+    <div class="hpanel" id="helpC" role="tabpanel" aria-labelledby="helpTabC">
+      <h3>Watch: solving a cryptic clue</h3>
+      <div class="vid" id="vidC">
+        <div class="vstage" id="vsC" aria-hidden="true"></div>
+        <p class="vcap" id="vcC" aria-live="polite"></p>
+        <div class="vbar" aria-hidden="true"><i id="vbC"></i></div>
+        <div class="vctl">
+          <button class="plain" data-v="prev" aria-label="Previous step">&lsaquo;</button>
+          <button class="primary" data-v="play">Play</button>
+          <button class="plain" data-v="next" aria-label="Next step">&rsaquo;</button>
+          <button class="plain" data-v="sound" aria-pressed="false">Voice off</button>
+          <span class="vcount" id="vnC">1 of 7</span>
+        </div>
+      </div>
+      <h3>How to play</h3>
+      <ol>
+        <li>Each day brings one case file of five cryptic clues, easiest first.</li>
+        <li>Read the clue. The number in brackets is the answer's length.</li>
+        <li>Type your answer on the keys and press Check answer. A wrong guess costs nothing.</li>
+        <li>Stuck? Buy a lead, or have the clue read aloud.</li>
+      </ol>
+      <h3>Reading a cryptic clue</h3>
+      <p>Every clue has a plain definition at one end and wordplay at the other. Both lead to the same answer. The trick is working out where one stops and the other starts.</p>
+      <h3>Stars and leads</h3>
+      <p>A solved case earns three stars. Each lead you buy takes one away, down to a minimum of one. Closing a case unsolved earns none. Fifteen stars is a perfect day.</p>
+      <h3>Difficulty</h3>
+      <p>Each clue is rated out of 10. Ratings of 1 to 3 use one simple trick, 4 to 6 need a less obvious reading, and 7 and above combine tricks or use rarer words.</p>
+      <h3>The nine methods</h3>
+      <dl class="types">
+        <dt>Anagram</dt><dd>A word such as "rough" or "crooked" tells you to rearrange nearby letters.</dd>
+        <dt>Hidden word</dt><dd>The answer sits inside the clue, running across neighbouring words.</dd>
+        <dt>Double definition</dt><dd>Two meanings of the same word, side by side.</dd>
+        <dt>Reversal</dt><dd>A word is written backwards, signalled by "sent back" or "returned".</dd>
+        <dt>Container</dt><dd>One part goes inside another: "pockets", "keeping", "swallows".</dd>
+        <dt>Homophone</dt><dd>The answer sounds like another word: "we hear", "reportedly".</dd>
+        <dt>Deletion</dt><dd>A letter is removed: "loses head" drops the first letter.</dd>
+        <dt>Charade</dt><dd>Shorter parts are joined end to end.</dd>
+        <dt>Cryptic definition</dt><dd>No wordplay, only a misleading description.</dd>
+      </dl>
+    </div>
+    <div class="hpanel" id="helpS" role="tabpanel" aria-labelledby="helpTabS" hidden>
+      <h3>Watch: playing sudoku</h3>
+      <div class="vid" id="vidS">
+        <div class="vstage" id="vsS" aria-hidden="true"></div>
+        <p class="vcap" id="vcS" aria-live="polite"></p>
+        <div class="vbar" aria-hidden="true"><i id="vbS"></i></div>
+        <div class="vctl">
+          <button class="plain" data-v="prev" aria-label="Previous step">&lsaquo;</button>
+          <button class="primary" data-v="play">Play</button>
+          <button class="plain" data-v="next" aria-label="Next step">&rsaquo;</button>
+          <button class="plain" data-v="sound" aria-pressed="false">Voice off</button>
+          <span class="vcount" id="vnS">1 of 6</span>
+        </div>
+      </div>
+      <h3>The aim</h3>
+      <p>Fill the grid so that every row, every column and every three by three box holds the digits 1 to 9, each exactly once. There is one new grid a day, and it has only one solution.</p>
+      <h3>How to play</h3>
+      <ol>
+        <li>Tap an empty square. Its row, column and box light up.</li>
+        <li>Tap a number key to fill it. Tap the same number again to clear it, or use Erase.</li>
+        <li>Turn on Notes to pencil small candidate digits into a square. Turn it off to enter answers again.</li>
+        <li>A digit that repeats in its row, column or box is marked straight away.</li>
+        <li>Press Check to mark any wrong squares. It costs nothing.</li>
+      </ol>
+      <h3>Stars and hints</h3>
+      <p>A solved grid earns three stars. A hint fills one square with the right digit and takes one star away, down to a minimum of one.</p>
+      <h3>Difficulty</h3>
+      <p>The rating out of 10 on the folder tab is based on how many squares are filled in at the start. Fewer starting digits means a higher rating.</p>
+      <h3>With a keyboard</h3>
+      <p>Arrow keys move between squares, 1 to 9 enter a digit, Backspace erases and N switches Notes on or off.</p>
+    </div>
+    <div class="hpanel" id="helpW" role="tabpanel" aria-labelledby="helpTabW" hidden>
+      <h3>Watch: cracking the safe</h3>
+      <div class="vid" id="vidW">
+        <div class="vstage" id="vsW" aria-hidden="true"></div>
+        <p class="vcap" id="vcW" aria-live="polite"></p>
+        <div class="vbar" aria-hidden="true"><i id="vbW"></i></div>
+        <div class="vctl">
+          <button class="plain" data-v="prev" aria-label="Previous step">&lsaquo;</button>
+          <button class="primary" data-v="play">Play</button>
+          <button class="plain" data-v="next" aria-label="Next step">&rsaquo;</button>
+          <button class="plain" data-v="sound" aria-pressed="false">Voice off</button>
+          <span class="vcount" id="vnW">1 of 5</span>
+        </div>
+      </div>
+      <h3>The aim</h3>
+      <p>The safe opens with a hidden five-letter word. You have six tries to find it. There is one new word a day.</p>
+      <h3>How to play</h3>
+      <ol>
+        <li>Type any real five-letter word and press Enter guess.</li>
+        <li>Each letter is then marked. A dark tile means right letter, right place.</li>
+        <li>A dashed amber tile means the letter is in the word, but in a different place.</li>
+        <li>A struck-out letter is not in the word. Used letters are marked on the keys too.</li>
+        <li>Letters you have placed show faintly in your next row as a reminder.</li>
+      </ol>
+      <h3>Stars and hints</h3>
+      <p>Crack the safe in three guesses or fewer for three stars, in four or five for two, and in six for one. "Reveal a letter" shows one letter in its place and costs a star, down to a minimum of one. Running out of guesses earns none.</p>
+      <h3>With a keyboard</h3>
+      <p>Type letters, press Backspace to delete and Enter to submit.</p>
+    </div>
+    <h3>Low vision mode</h3>
+    <p>Settings has a low vision mode with high contrast, very large text and bigger keys, for all three games. "Speak as I play" reads clues, squares, your entries and results aloud. In the cryptic game, "Spell clue" reads the clue letter by letter and "My answer" reads back what you have typed. Neither costs a star.</p>
+    <h3>Credits</h3>
+    <p>Pencil sound: "Pencil Scribble (9)" by JellyDaisies, from <a href="https://freesound.org/s/761665/">Freesound</a>.</p>
+  </div>
+</dialog>
+<dialog id="leads" aria-labelledby="leadTitle">
+  <div class="dl">
+    <div class="dhead"><h2 id="leadTitle">Leads</h2><button class="plain" data-close>Close</button></div>
+    <p>Each lead costs one star. A solved case always earns at least one.</p>
+    <button class="lead" id="hMethod">The method<small>Names the type of clue.</small></button>
+    <button class="lead" id="hDef">The definition<small>Marks the plain definition inside the clue.</small></button>
+    <button class="lead" id="hLetter">A letter<small>Fills in the next blank.</small></button>
+    <button class="quit" id="quit">Close this case unsolved, for no stars</button>
+  </div>
+</dialog>
+<dialog id="settings" aria-labelledby="setTitle">
+  <div class="dl">
+    <div class="dhead"><h2 id="setTitle">Settings</h2><button class="plain" data-close>Close</button></div>
+    <h3>Low vision</h3>
+    <label class="opt" for="setLv"><span>Low vision mode<small>High contrast, very large text and big A to Z keys.</small></span><input type="checkbox" id="setLv"></label>
+    <label class="opt" for="setVoice"><span>Speak as I play<small>Reads each clue, your letters and the result. Turn this off if you use a screen reader.</small></span><input type="checkbox" id="setVoice"></label>
+    <h3>General</h3>
+    <label class="opt" for="setBig"><span>Larger clue text</span><input type="checkbox" id="setBig"></label>
+    <label class="opt" for="setAuto"><span>Check automatically<small>Checks your answer when the last letter goes in.</small></span><input type="checkbox" id="setAuto"></label>
+    <label class="opt" for="setKeys"><span>Pencil sound<small>Plays as you enter letters and numbers.</small></span><input type="checkbox" id="setKeys"></label>
+    <label class="opt" for="setRate"><span>Reading speed<small>For Read clue aloud.</small></span>
+      <select id="setRate"><option value="0.8">Slow</option><option value="1">Normal</option><option value="1.2">Fast</option></select></label>
+    <button class="plain" id="restart">Restart today's puzzle</button>
+  </div>
+</dialog>
+
+</main>
+<script>
+const C=(a,m,r,c,d,x)=>({a,m,r,c,d,x});
+const SETS=[
+[C("THING","Anagram",2,"Rough night for the object",["the object"],"\"Rough\" tells you to rearrange NIGHT. Shuffle the letters and you get THING, the object."),
+ C("TAIL","Double definition",3,"Shadow the rear end",["Shadow","the rear end"],"Two definitions side by side. To shadow someone is to TAIL them, and a TAIL is the rear end."),
+ C("SCAM","Container",4,"Sam pockets a hundred: it's a swindle",["a swindle"],"SAM pockets C, the Roman numeral for a hundred: S(C)AM."),
+ C("HEAT","Deletion",5,"Swindler loses head: it's the police",["the police"],"A swindler is a CHEAT. Take off the first letter and HEAT remains, old slang for the police."),
+ C("FINGERPRINTS","Cryptic definition",7,"They're taken at the scene and left at the scene",["They're taken at the scene and left at the scene"],"No wordplay, only a misleading description. The police take them at the scene, and the culprit leaves them there.")],
+[C("FINE","Double definition",2,"Penalty is OK",["Penalty","OK"],"Two definitions. A FINE is a penalty, and FINE also means OK."),
+ C("NOIR","Hidden word",3,"Dark genre found among casino irregulars",["Dark genre"],"\"Found among\" says the answer hides inside the words: casiNO IRregulars."),
+ C("STEEL","Homophone",4,"Rob, we hear, for a hard metal",["a hard metal"],"\"We hear\" signals a sound-alike. To rob is to STEAL, which sounds like STEEL."),
+ C("POINTER","Double definition",5,"Clue from a gun dog",["Clue","a gun dog"],"Two definitions. A POINTER is a clue, and a breed of gun dog."),
+ C("ALIBI","Charade",7,"Excuse a Liberal, one",["Excuse"],"Three parts in a row: A, then LIB (short for Liberal), then I (one). A + LIB + I is an excuse.")],
+[C("SILENT","Anagram",2,"Quiet! Listen, agitated",["Quiet"],"\"Agitated\" tells you to rearrange LISTEN into SILENT, quiet."),
+ C("LIAR","Hidden word",3,"Somewhat familiar fibber",["fibber"],"\"Somewhat\" means part of the next word: famiLIAR. A liar is a fibber."),
+ C("MOLE","Double definition",3,"Spy with a spot on the skin",["Spy","a spot on the skin"],"Two definitions. A MOLE is a spy inside an organisation, and a spot on the skin."),
+ C("HANDCUFF","Charade",6,"Pass a blow to restrain",["restrain"],"Pass is HAND and a blow is CUFF. Join them for HANDCUFF, to restrain."),
+ C("WITNESS","Charade",8,"Humour on the headland: one saw it all",["one saw it all"],"Humour is WIT and a headland is a NESS. WIT + NESS is the one who saw it all.")],
+[C("DIRECT","Anagram",3,"Bad credit is straight to the point",["straight to the point"],"\"Bad\" tells you to rearrange CREDIT into DIRECT, straight to the point."),
+ C("STAR","Reversal",3,"Rats sent back for a celebrity",["a celebrity"],"\"Sent back\" reverses RATS to give STAR, a celebrity."),
+ C("KNIGHT","Homophone",4,"Dark time, we hear, for a chess piece",["a chess piece"],"The dark time is NIGHT. \"We hear\" points to its sound-alike, KNIGHT, a chess piece."),
+ C("DETECTIVE","Cryptic definition",5,"One who works on cases but never opens luggage?",["One who works on cases but never opens luggage?"],"No wordplay here, only a misleading description. The cases are investigations, not suitcases."),
+ C("MOTIVE","Anagram",6,"Tom, I've cracked: that's the reason",["the reason"],"\"Cracked\" tells you to rearrange TOM IVE. The letters make MOTIVE, the reason.")],
+[C("LEADER","Anagram",3,"Crooked dealer becomes the boss",["the boss"],"\"Crooked\" tells you to rearrange DEALER into LEADER, the boss."),
+ C("HEIST","Hidden word",3,"Some of the Istanbul robbery",["robbery"],"\"Some of\" says the answer hides in the next words: tHE ISTanbul."),
+ C("LOCK","Deletion",4,"Timepiece loses its head: it's a fastener",["a fastener"],"A timepiece is a CLOCK. Take off the first letter and LOCK remains, a fastener."),
+ C("PASSPORT","Charade",4,"Hand over wine for a travel document",["a travel document"],"To hand over is to PASS, and PORT is a wine. Join them for PASSPORT."),
+ C("RANSOM","Charade",8,"Fled with most of some: the kidnapper's demand",["the kidnapper's demand"],"Fled is RAN. \"Most of some\" is SOM, the word SOME without its last letter. RAN + SOM.")],
+[C("ACTED","Anagram",2,"Nervous cadet performed",["performed"],"\"Nervous\" tells you to rearrange CADET into ACTED, performed."),
+ C("SNUG","Reversal",3,"Guns sent back? Cosy",["Cosy"],"\"Sent back\" reverses GUNS to give SNUG, cosy."),
+ C("CELL","Homophone",4,"Flog, we hear, a prison room",["a prison room"],"To flog is to SELL. \"We hear\" points to its sound-alike, CELL, a prison room."),
+ C("CROOK","Container",5,"Villain has cook keeping right",["Villain"],"COOK keeps R, short for right, inside it: C(R)OOK, a villain."),
+ C("INFORMER","Charade",8,"Fit and well, with hesitation: he's a grass",["a grass"],"Fit and well is IN FORM, and a hesitation is ER. IN FORM + ER is a grass, British slang for a police informer.")],
+[C("ARSON","Hidden word",3,"Pearson hides a fiery crime",["a fiery crime"],"\"Hides\" says the answer sits inside the name: peARSON."),
+ C("TOOL","Reversal",3,"Stolen goods sent back for a device",["a device"],"Stolen goods are LOOT. \"Sent back\" reverses it to give TOOL, a device."),
+ C("BLACKMAIL","Charade",4,"Dark post is extortion",["extortion"],"Dark is BLACK and post is MAIL. Join them for BLACKMAIL."),
+ C("SUSPECT","Anagram",6,"Cups set out for one being watched",["one being watched"],"\"Out\" tells you to rearrange CUPS SET into SUSPECT."),
+ C("BRIBE","Container",7,"Insect swallows bone: that's a backhander",["a backhander"],"The insect is a BEE and the bone is a RIB. BEE swallows RIB: B(RIB)E, a backhander.")]
+];
+const KEY="clue-noir-daily-v1",SKEY="clue-noir-settings",$=id=>document.getElementById(id);
+const now=new Date(),TODAY=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5);
+const ANCHOR=Math.floor(Date.UTC(2026,11,21)/864e5),CASES=SETS[(((TODAY-ANCHOR)%7)+7)%7],N=CASES.length;
+const DATE=now.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+let touched=false,S,tts=null,speaking=false,audio=null,keysFor=null;
+const canBrowser=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
+const DEF={big:false,auto:false,snd:true,rate:"1",lv:false,voice:false};
+const fresh=i=>({L:Array(CASES[i].a.length).fill(""),K:Array(CASES[i].a.length).fill(false),t:false,d:false,n:0,done:false});
+const blank=set=>({day:TODAY,i:0,res:[],cur:fresh(0),set:set||loadSet()});
+const valid=s=>s&&s.day===TODAY&&Number.isInteger(s.i)&&s.i>=0&&s.i<=N&&Array.isArray(s.res)&&(s.i===N||(s.cur&&Array.isArray(s.cur.L)&&s.cur.L.length===CASES[s.i].a.length));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(SKEY,JSON.stringify(S.set))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function loadSet(){try{return Object.assign({},DEF,JSON.parse(localStorage.getItem(SKEY))||{})}catch(e){return Object.assign({},DEF)}}
+const esc=s=>s.replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+const starStr=n=>"★".repeat(n)+"☆".repeat(3-n);
+const total=()=>S.res.reduce((t,r)=>t+(r?r.stars:0),0);
+const two=n=>String(n).padStart(2,"0");
+
+function render(){
+  const over=S.i>=N;
+  document.body.classList.toggle("big",!!S.set.big);document.body.classList.toggle("lv",!!S.set.lv);
+  $("setLv").checked=!!S.set.lv;$("setVoice").checked=!!S.set.voice;
+  if(keysFor!==!!S.set.lv)buildKeys();
+  $("spell").hidden=$("readAns").hidden=!((S.set.lv||S.set.voice)&&(tts||canBrowser));
+  if(!speaking)$("sayLabel").textContent=S.set.lv?"Read clue":"Read clue aloud";
+  $("setBig").checked=!!S.set.big;$("setAuto").checked=!!S.set.auto;$("setKeys").checked=!!S.set.snd;$("setRate").value=S.set.rate||"1";
+  $("chips").innerHTML=CASES.map((_,k)=>{const r=S.res[k];return `<span class="chip ${r?(r.stars?"solved":"lost"):(k===S.i?"now":"")}">${two(k+1)}${r?(r.stars?" ✓":" ✗"):""}</span>`}).join("");
+  $("starCount").textContent=total();
+  for(const id of ["dock","folder"])$(id).hidden=over;
+  $("end").hidden=!over;
+  if(over){$("solved").hidden=true;return renderEnd()}
+  const c=CASES[S.i],u=S.cur;
+  $("caseNo").textContent=`Case ${two(S.i+1)} · ${DATE}`;
+  $("method").innerHTML=(u.t||u.done)?"<em>"+esc(c.m)+"</em>":'<span class="redact"></span>';
+  $("meter").innerHTML=Array.from({length:10},(_,k)=>`<i${k<c.r?' class="on"':""}></i>`).join("");
+  $("rating").textContent=c.r+"/10";
+  let t=esc(c.c);
+  if(u.d||u.done)c.d.forEach(d=>{t=t.replace(esc(d),"<mark>"+esc(d)+"</mark>")});
+  $("clue").innerHTML=t+` <span class="len">(${c.a.length})</span>`;
+  const nx=u.done?-1:u.L.findIndex((l,k)=>!l&&!u.K[k]);
+  $("slots").style.setProperty("--n",u.L.length>8?Math.ceil(u.L.length/2):u.L.length);
+  $("slots").innerHTML=u.L.map((l,k)=>`<span class="slot${u.K[k]?" locked":""}${k===nx?" next":""}" role="img" aria-label="Letter ${k+1} of ${u.L.length}: ${l||"blank"}">${l}</span>`).join("");
+  $("solved").hidden=!u.done;$("msg").hidden=u.done;$("dock").hidden=u.done;
+  const r=S.res[S.i],st=$("stamp");
+  st.hidden=!(u.done&&r);
+  if(u.done&&r){
+    st.textContent=r.stars?"Case closed":"Cold case";st.classList.toggle("cold",!r.stars);
+    $("stars").textContent=starStr(r.stars);$("verdict").textContent=r.stars?"Solved.":"Answer revealed.";
+    $("explain").textContent=c.x;$("next").textContent=S.i===N-1?"See your rank":"Next case";
+  }
+  if(!u.done&&touched){const sl=$("slots");sl.style.scrollMarginBottom=($("dock").offsetHeight+10)+"px";sl.scrollIntoView({block:"nearest"})}
+  $("hMethod").disabled=u.t;$("hDef").disabled=u.d;
+  $("hLetter").disabled=u.K.filter(x=>!x).length<=1;
+}
+function renderEnd(){
+  const n=total();
+  $("rank").textContent=n>=14?"Chief Inspector":n>=11?"Private Eye":n>=8?"Gumshoe":"Rookie";
+  $("total").textContent=`You earned ${n} of 15 stars on ${DATE}. Fewer leads bought means more stars.`;
+  $("recap").innerHTML=CASES.map((c,k)=>`<li><span>${c.a}</span><small>${c.r}/10</small><span class="stars">${starStr(S.res[k]?S.res[k].stars:0)}</span></li>`).join("");
+}
+function say(m){$("msg").textContent=m}
+let scribRaw=null,scrib=null;
+try{fetch("scribble.wav").then(r=>r.ok?r.arrayBuffer():null).then(b=>{scribRaw=b}).catch(()=>{})}catch(e){}
+function click(){
+  if(!S.set.snd)return;
+  try{
+    audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+    if(audio.state==="suspended")audio.resume();
+    if(scribRaw&&!scrib){const raw=scribRaw;scribRaw=null;audio.decodeAudioData(raw,buf=>{scrib=buf},()=>{})}
+    const t=audio.currentTime,g=audio.createGain();g.connect(audio.destination);
+    if(scrib){ /* the pencil scribble, with a little variation so repeated keys don't sound identical */
+      const src=audio.createBufferSource();src.buffer=scrib;src.playbackRate.value=.94+Math.random()*.16;g.gain.value=.8;src.connect(g);src.start(t);
+    }else{
+      const o=audio.createOscillator();o.type="square";o.frequency.setValueAtTime(1500,t);o.frequency.exponentialRampToValueAtTime(240,t+.03);
+      g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g);o.start(t);o.stop(t+.06);
+    }
+  }catch(e){}
+}
+function type(ch){const u=S.cur;if(u.done)return;touched=true;const k=u.L.findIndex((l,j)=>!l&&!u.K[j]);if(k<0)return;u.L[k]=ch;click();say("");commit();const full=!u.L.includes("");if(S.set.voice&&!(S.set.auto&&full))speak(ch,true);if(S.set.auto&&full)check()}
+function back(){const u=S.cur;if(u.done)return;touched=true;for(let k=u.L.length-1;k>=0;k--)if(u.L[k]&&!u.K[k]){u.L[k]="";break}click();say("");commit();if(S.set.voice)speak("Deleted",true)}
+function check(){
+  const u=S.cur,c=CASES[S.i];if(u.done)return;
+  if(u.L.includes("")){say("Fill every blank first.");if(S.set.voice)speak("Fill every blank first.",true);return}
+  if(u.L.join("")===c.a){say("");const st=Math.max(1,3-((u.t?1:0)+(u.d?1:0)+u.n));finish(st);tone("good");tell(`Correct. ${c.a}. ${st} of 3 stars. ${c.x}`)}
+  else{say("Not it. Try another reading.");tone("bad");if(S.set.voice)speak("Not right. Try another reading.",true);const b=$("slots");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake")}
+}
+function finish(stars){const u=S.cur;u.L=CASES[S.i].a.split("");u.done=true;S.res[S.i]={stars};hush();commit()}
+function commit(){save();render();if(view==="safe"&&wdOk(S.wd))renderWd();if(view==="sudoku"&&suOk(S.su))renderSu()}
+
+/* speech: Claude voice when the page is offered one, else the browser's own; short echoes prefer the browser's */
+function setSpeaking(on){speaking=on;$("say").classList.toggle("on",on);$("sayLabel").textContent=on?(S.set.lv?"Stop":"Stop reading"):(S.set.lv?"Read clue":"Read clue aloud")}
+function hush(){try{tts&&tts.stop()}catch(e){}try{canBrowser&&speechSynthesis.cancel()}catch(e){}setSpeaking(false)}
+function speak(text,short){
+  const rate=Number(S.set.rate)||1;
+  if(canBrowser&&(short||!tts))return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text);u.lang="en-GB";u.rate=rate;u.onend=u.onerror=()=>res();speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){res()}});
+  if(tts)return tts.speak(text,{rate,language:"en"}).catch(e=>{if(e&&e.code==="not_granted"){tts=null;render()}});
+  return Promise.resolve();
+}
+function readOut(text){setSpeaking(true);speak(text).then(()=>setSpeaking(false))}
+function live(text){$("live").textContent=text}
+function tell(text,short){live(text);if(S.set.voice)short?speak(text,true):readOut(text)}
+function tone(kind){
+  if(!(S.set.lv||S.set.voice||S.set.snd))return;
+  try{
+    audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+    const notes={good:[[523,0],[784,.12]],bad:[[150,0]],lead:[[392,0]]}[kind],t0=audio.currentTime;
+    notes.forEach(([f,at])=>{const o=audio.createOscillator(),g=audio.createGain();o.type=kind==="bad"?"sawtooth":"sine";o.frequency.value=f;
+      g.gain.setValueAtTime(.09,t0+at);g.gain.exponentialRampToValueAtTime(.001,t0+at+.22);o.connect(g).connect(audio.destination);o.start(t0+at);o.stop(t0+at+.24)});
+  }catch(e){}
+}
+const clueText=()=>{const c=CASES[S.i];return `Case ${S.i+1} of ${N}. Difficulty ${c.r} out of 10. ${c.c}. ${c.a.length} letters.`};
+$("say").onclick=()=>{if(speaking)return hush();const c=CASES[S.i];readOut(`${c.c}. ${c.a.length} letters.`)};
+$("spell").onclick=()=>{hush();readOut(CASES[S.i].c.split(/\s+/).map(w=>w.replace(/[^A-Za-z]/g,"").toUpperCase().split("").join(", ")).filter(Boolean).join(". Next word. ")+".")};
+$("readAns").onclick=()=>{hush();const t=S.cur.L.map(l=>l||"blank").join(", ");live(t);readOut(t)};
+if(canBrowser)$("say").hidden=false;
+window.claude?.use?.("tts").then(t=>{if(t){tts=t;$("say").hidden=false;document.querySelectorAll('[data-v="sound"]').forEach(b=>b.hidden=false);if(S)render()}}).catch(()=>{});
+
+$("openLeads").onclick=()=>$("leads").showModal();
+$("checkBtn").onclick=check;
+$("hMethod").onclick=()=>{$("leads").close();S.cur.t=true;commit();tone("lead");tell("The method is "+CASES[S.i].m+".")};
+$("hDef").onclick=()=>{$("leads").close();S.cur.d=true;commit();tone("lead");tell("The definition is: "+CASES[S.i].d.join(", and also: ")+".")};
+$("hLetter").onclick=()=>{$("leads").close();const u=S.cur,a=CASES[S.i].a,k=u.K.findIndex(x=>!x);if(k<0)return;u.L[k]=a[k];u.K[k]=true;u.n++;say("");commit();tone("lead");tell(`Letter ${k+1} is ${a[k]}.`)};
+$("quit").onclick=()=>{$("leads").close();say("");const c=CASES[S.i];finish(0);tell(`The answer was ${c.a}. ${c.x}`)};
+$("next").onclick=()=>{S.i++;S.cur=S.i<N?fresh(S.i):null;say("");commit();scrollTo(0,0);tell(S.i<N?clueText():`Today's file is closed. Your rank is ${$("rank").textContent}. ${$("total").textContent}`)};
+$("again").onclick=()=>{const su=S.su,wd=S.wd;S=blank(S.set);S.su=su;S.wd=wd;commit();scrollTo(0,0);tell(clueText())};
+$("openHelp").onclick=()=>{helpTab(view==="sudoku"?"S":view==="safe"?"W":"C");$("help").showModal()};
+$("openSettings").onclick=()=>{$("restart").textContent="Restart today's puzzle";$("restart").dataset.sure="";$("settings").showModal()};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target===d)d.close()}));
+$("setLv").onchange=e=>{S.set.lv=e.target.checked;if(S.set.lv)S.set.voice=true;commit();if(S.set.lv&&S.i<N)tell("Low vision mode on. "+clueText())};
+$("setVoice").onchange=e=>{S.set.voice=e.target.checked;if(!S.set.voice)hush();commit();if(S.set.voice&&S.i<N)tell(clueText())};
+$("setBig").onchange=e=>{S.set.big=e.target.checked;commit()};
+$("setAuto").onchange=e=>{S.set.auto=e.target.checked;commit()};
+$("setKeys").onchange=e=>{S.set.snd=e.target.checked;commit();click()};
+$("setRate").onchange=e=>{S.set.rate=e.target.value;commit()};
+$("restart").onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure="1";b.textContent="Press again to erase today's progress";return}hush();if(view==="sudoku"){S.su=freshSu();commitSu()}else if(view==="safe"){S.wd=freshWd();wdSay("");commitWd()}else{const su=S.su,wd=S.wd;S=blank(S.set);S.su=su;S.wd=wd;say("");commit()}$("settings").close()};
+function buildKeys(){
+  keysFor=!!S.set.lv;
+  const rows=keysFor?["ABCDEFG","HIJKLMN","OPQRSTU","VWXYZ<"]:["QWERTYUIOP","ASDFGHJKL","<ZXCVBNM"];
+  $("keys").innerHTML=rows.map(r=>`<div class="krow">${[...r].map(k=>k==="<"?`<button class="key wide" data-k="back" aria-label="Delete letter">Del</button>`:k===">"?`<button class="key wide go" data-k="go">Check</button>`:`<button class="key" data-k="${k}">${k}</button>`).join("")}</div>`).join("");
+}
+$("keys").onclick=e=>{const k=e.target.closest("button")?.dataset.k;if(!k)return;k==="back"?back():k==="go"?check():type(k)};
+addEventListener("keydown",e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey||document.querySelector("dialog[open]"))return;
+  if(view==="sudoku")return suKey(e);
+  if(view==="safe")return wdKey(e);
+  if(S.i>=N)return;
+  if(/^[a-zA-Z]$/.test(e.key))type(e.key.toUpperCase());
+  else if(e.key==="Backspace")back();
+  else if(e.key==="Enter"&&!S.cur.done&&e.target.tagName!=="BUTTON")check();
+});
+
+/* ---------- sudoku: one grid a day, built from the date so everyone gets the same one */
+let view="cryptic",PUZ=null;
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const boxOf=i=>((i/27|0)*3)+((i%9)/3|0);
+function countSol(g,limit){
+  const rows=Array(9).fill(0),cols=Array(9).fill(0),boxes=Array(9).fill(0),b=g.slice();
+  for(let i=0;i<81;i++)if(b[i]){const m=1<<b[i];rows[i/9|0]|=m;cols[i%9]|=m;boxes[boxOf(i)]|=m}
+  let n=0;
+  (function go(){
+    let best=-1,bm=0,bc=10;
+    for(let i=0;i<81;i++)if(!b[i]){const m=~(rows[i/9|0]|cols[i%9]|boxes[boxOf(i)])&0x3FE;let k=0,t=m;while(t){t&=t-1;k++}if(k<bc){bc=k;best=i;bm=m;if(k<=1)break}}
+    if(best<0){n++;return}
+    if(!bc)return;
+    const r=best/9|0,c=best%9,x=boxOf(best);
+    for(let d=1;d<=9&&n<limit;d++)if(bm&1<<d){const m=1<<d;b[best]=d;rows[r]|=m;cols[c]|=m;boxes[x]|=m;go();b[best]=0;rows[r]&=~m;cols[c]&=~m;boxes[x]&=~m}
+  })();
+  return n;
+}
+function makeSudoku(seed,target){
+  const r=rng(seed),dig=shuffle([1,2,3,4,5,6,7,8,9],r);
+  const order=()=>shuffle([0,1,2],r).flatMap(b=>shuffle([0,1,2],r).map(i=>b*3+i));
+  const R=order(),Cc=order(),tr=r()<.5,sol=Array(81);
+  for(let i=0;i<9;i++)for(let j=0;j<9;j++){const rr=R[i],cc=Cc[j];sol[tr?j*9+i:i*9+j]=dig[(3*(rr%3)+(rr/3|0)+cc)%9]}
+  const puz=sol.slice();let given=81;
+  for(const i of shuffle([...Array(81).keys()],r)){if(given<=target)break;const v=puz[i];puz[i]=0;if(countSol(puz,2)===1)given--;else puz[i]=v}
+  return {sol,puz,given,rating:Math.max(1,Math.min(10,Math.round((46-given)/2.2)))};
+}
+function puzzle(){return PUZ||(PUZ=makeSudoku(TODAY*7919+17,[36,34,32,30,34,28,38][(((TODAY-ANCHOR)%7)+7)%7]))}
+function freshSu(){return {day:TODAY,g:puzzle().puz.slice(),n:Array(81).fill(0),h:[],done:false,sel:-1,notes:false,chk:false}}
+const suOk=u=>u&&u.day===TODAY&&Array.isArray(u.g)&&u.g.length===81&&Array.isArray(u.n)&&Array.isArray(u.h);
+const peers=(a,b)=>a!==b&&((a/9|0)===(b/9|0)||a%9===b%9||boxOf(a)===boxOf(b));
+const fixed=i=>puzzle().puz[i]>0||S.su.h.includes(i);
+function suSay(m){$("suMsg").textContent=m}
+function commitSu(){save();renderSu()}
+function renderSu(){
+  const P=puzzle(),u=S.su,sel=u.sel,sv=sel>=0?u.g[sel]:0;
+  $("suTab").textContent=`Sudoku · ${DATE} · ${P.rating}/10`;
+  $("grid").innerHTML=u.g.map((v,i)=>{
+    const r=i/9|0,c=i%9,given=P.puz[i]>0,hint=u.h.includes(i);
+    const clash=v&&u.g.some((w,j)=>w===v&&peers(i,j)),wrong=u.chk&&v&&v!==P.sol[i];
+    const cls=["cell",c%3===2&&c<8?"bx":"",r%3===2&&r<8?"by":"",given?"given":"",hint?"hint":"",i===sel?"sel":"",sel>=0&&peers(i,sel)?"peer":"",sv&&v===sv&&i!==sel?"same":"",(clash||wrong)&&!given?"bad":""].filter(Boolean).join(" ");
+    const notes=!v&&u.n[i]?`<span class="pm" aria-hidden="true">${[1,2,3,4,5,6,7,8,9].map(d=>`<span>${u.n[i]&1<<d?d:""}</span>`).join("")}</span>`:"";
+    const label=`Row ${r+1}, column ${c+1}: ${v?v+(given?", given":hint?", from a hint":(clash||wrong)?", clashes":""):"empty"}`;
+    return `<button class="${cls}" data-i="${i}" aria-label="${label}"${u.done?" disabled":""}>${v||notes}</button>`}).join("");
+  $("suNotes").setAttribute("aria-pressed",u.notes?"true":"false");
+  $("suDock").hidden=u.done;$("suDone").hidden=!u.done;$("suStamp").hidden=!u.done;$("suMsg").hidden=u.done;
+  if(u.done){const st=Math.max(1,3-u.h.length);$("suStars").textContent=starStr(st);$("suSummary").textContent=`You used ${u.h.length} ${u.h.length===1?"hint":"hints"} on a grid rated ${P.rating} out of 10. A new grid arrives at midnight.`}
+}
+function suPick(i){const u=S.su;if(u.done)return;u.sel=i;commitSu();if(S.set.voice)speak(`Row ${(i/9|0)+1}, column ${i%9+1}, ${u.g[i]||"empty"}`,true)}
+function suDigit(d){
+  const u=S.su,i=u.sel;if(u.done)return;
+  if(i<0){suSay("Pick a square first.");return}
+  if(fixed(i)){suSay("That square is fixed.");return}
+  u.chk=false;suSay("");click();
+  if(u.notes){if(!u.g[i])u.n[i]^=1<<d}
+  else{u.g[i]=u.g[i]===d?0:d;u.n[i]=0;if(u.g[i])for(let j=0;j<81;j++)if(peers(i,j))u.n[j]&=~(1<<d)}
+  if(S.set.voice)speak(String(d),true);
+  if(!u.g.includes(0)){
+    if(u.g.every((v,j)=>v===puzzle().sol[j])){u.done=true;u.sel=-1;commitSu();tone("good");tell(`Grid solved. ${Math.max(1,3-u.h.length)} of 3 stars.`);return}
+    suSay("Not solved yet. Press Check.");
+  }
+  commitSu();
+}
+function suErase(){const u=S.su,i=u.sel;if(u.done||i<0)return;if(fixed(i)){suSay("That square is fixed.");return}u.g[i]=0;u.n[i]=0;u.chk=false;suSay("");click();commitSu()}
+function suHint(){
+  const u=S.su,P=puzzle();if(u.done)return;
+  let i=u.sel;if(i<0||fixed(i)||u.g[i]===P.sol[i])i=u.g.findIndex((v,j)=>v!==P.sol[j]);
+  if(i<0)return;
+  u.g[i]=P.sol[i];u.n[i]=0;u.h.push(i);u.sel=i;u.chk=false;for(let j=0;j<81;j++)if(peers(i,j))u.n[j]&=~(1<<P.sol[i]);
+  tone("lead");const left=Math.max(1,3-u.h.length);
+  if(u.g.every((v,j)=>v===P.sol[j])){u.done=true;u.sel=-1;commitSu();tone("good");tell(`Grid solved. ${left} of 3 stars.`);return}
+  suSay(`Hint used. Now worth ${left} of 3 stars.`);commitSu();
+  if(S.set.voice)speak(`Row ${(i/9|0)+1}, column ${i%9+1} is ${P.sol[i]}.`,true);
+}
+function suCheck(){
+  const u=S.su,P=puzzle();if(u.done)return;
+  const n=u.g.filter((v,j)=>v&&v!==P.sol[j]).length;u.chk=true;
+  const m=n?`${n} wrong ${n===1?"square":"squares"}, marked.`:"No mistakes so far.";
+  suSay(m);tone(n?"bad":"lead");commitSu();if(S.set.voice)speak(m,true);
+}
+function suKey(e){
+  const u=S.su;if(!u||u.done)return;
+  if(/^[1-9]$/.test(e.key))suDigit(Number(e.key));
+  else if(e.key==="Backspace"||e.key==="Delete"||e.key==="0")suErase();
+  else if(e.key==="n"||e.key==="N"){u.notes=!u.notes;commitSu()}
+  else if(e.key.startsWith("Arrow")){e.preventDefault();const i=u.sel<0?40:u.sel,r=i/9|0,c=i%9;
+    const t=e.key==="ArrowUp"?[(r+8)%9,c]:e.key==="ArrowDown"?[(r+1)%9,c]:e.key==="ArrowLeft"?[r,(c+8)%9]:[r,(c+1)%9];suPick(t[0]*9+t[1])}
+}
+$("pad").innerHTML=[1,2,3,4,5,6,7,8,9].map(d=>`<button class="key" data-d="${d}" aria-label="Enter ${d}">${d}</button>`).join("");
+$("pad").onclick=e=>{const d=e.target.closest("button")?.dataset.d;if(d)suDigit(Number(d))};
+$("grid").onclick=e=>{const b=e.target.closest("button");if(b)suPick(Number(b.dataset.i))};
+$("suNotes").onclick=()=>{S.su.notes=!S.su.notes;suSay(S.su.notes?"Notes on: numbers go in small.":"");commitSu()};
+$("suErase").onclick=suErase;$("suHint").onclick=suHint;$("suCheck").onclick=suCheck;
+$("suAgain").onclick=()=>{S.su=freshSu();suSay("");commitSu();scrollTo(0,0)};
+/* ---------- safecracker: a five-letter word, six tries, one word a day */
+const WORDS="alarm alibi alley angel anger ankle arson badge blade blame blank blind block blood bluff booth brave bribe brick broke cabin candy cargo chalk charm chase cheat chess chief cigar cloak clock coast court crack crash creep crime crook crowd crown dance decoy diary diner dirty ditch dodge doubt dream drink drive eagle early empty enemy entry error event exile faint false fence fever flame flash flask flint fraud ghost glass glove grave guard guilt heist honey hotel judge knife knock laser light match money motel nerve night noise paper phone pilot pulse quiet radio raven rival river robin rough scene shade shady shark sharp shock siren sleep slick smoke sneak solve spade spice steal sting stone storm story stray sugar swear sword table thief tiger torch tower trace track trail train trick trust truth twist vault voice wager waltz watch whisk witty wound wrist young agent alert amber anvil bench birch black blaze brass bread cable camel canal chain chair cheek cliff climb cloud coach cobra coins comet coral crane creek daily dealt depth draft eight elbow ember fable field final first fjord flock floor forge frost giant grain grant grasp hazel heart hedge house ivory jewel joker juror kneel label latch ledge lemon lever lodge lucky major maple marsh medal mercy metal mirth model month mouse north novel ocean olive onion orbit organ panel party patch pearl piano plank plant point porch prize proof queen quill ranch rapid razor reign rider ridge rifle robot rogue rouge royal salon scarf scout sheet shelf shirt shore silky skull slate smile snare south spark spine spoon stair stamp steam steel stern stove straw study swamp teeth thorn tooth towel trade tread tulip uncle usher valet vapor verse vigil villa vivid wharf wheat white widow witch wreck yacht zebra".split(" ");
+let VALID=null;
+try{fetch("words.txt").then(r=>r.ok?r.text():null).then(t=>{if(t)VALID=new Set(t.split("\n"))}).catch(()=>{})}catch(e){}
+const WD_ANS=(()=>{const order=shuffle(WORDS.map((_,i)=>i),rng(41077));return WORDS[order[(((TODAY-ANCHOR)%WORDS.length)+WORDS.length)%WORDS.length]].toUpperCase()})();
+function freshWd(){return {day:TODAY,g:[],cur:"",h:[],done:false,won:false}}
+const wdOk=u=>u&&u.day===TODAY&&Array.isArray(u.g)&&Array.isArray(u.h)&&typeof u.cur==="string";
+function wdMarks(guess){
+  const m=Array(5).fill("out"),left={};
+  for(let k=0;k<5;k++){if(guess[k]===WD_ANS[k])m[k]="placed";else left[WD_ANS[k]]=(left[WD_ANS[k]]||0)+1}
+  for(let k=0;k<5;k++)if(m[k]!=="placed"&&left[guess[k]]){m[k]="near";left[guess[k]]--}
+  return m;
+}
+const WD_WORD={placed:"right place",near:"wrong place",out:"not in the word"};
+const wdStars=u=>u.won?Math.max(1,(u.g.length<=3?3:u.g.length<=5?2:1)-u.h.length):0;
+function wdKnown(){const u=S.wd,k=Array(5).fill("");u.h.forEach(p=>k[p]=WD_ANS[p]);u.g.forEach(g=>{for(let p=0;p<5;p++)if(g[p]===WD_ANS[p])k[p]=g[p]});return k}
+function wdSay(m){$("wdMsg").textContent=m}
+function commitWd(){save();renderWd()}
+function renderWd(){
+  const u=S.wd,known=wdKnown(),ks={};
+  $("wdTab").textContent=`Safecracker · ${DATE}`;
+  let h="";
+  for(let r=0;r<6;r++){
+    if(r<u.g.length){const m=wdMarks(u.g[r]);m.forEach((x,k)=>{const l=u.g[r][k],rank={placed:3,near:2,out:1};if(!ks[l]||rank[x]>rank[ks[l]])ks[l]=x});
+      h+=`<div class="wrow" role="img" aria-label="Guess ${r+1}: ${u.g[r].split("").map((l,k)=>l+" "+WD_WORD[m[k]]).join(", ")}">${u.g[r].split("").map((l,k)=>`<span class="wt ${m[k]}">${l}</span>`).join("")}</div>`}
+    else if(r===u.g.length&&!u.done)
+      h+=`<div class="wrow" id="wdRow" role="img" aria-label="Guess ${r+1}, typing: ${u.cur||"empty"}">${[0,1,2,3,4].map(k=>u.cur[k]?`<span class="wt cur">${u.cur[k]}</span>`:`<span class="wt cur ghost">${known[k]}</span>`).join("")}</div>`;
+    else h+=`<div class="wrow" aria-hidden="true">${'<span class="wt"></span>'.repeat(5)}</div>`;
+  }
+  $("wgrid").innerHTML=h;
+  const rows=S.set.lv?["ABCDEFG","HIJKLMN","OPQRSTU","VWXYZ<"]:["QWERTYUIOP","ASDFGHJKL","<ZXCVBNM"];
+  $("wkeys").innerHTML=rows.map(r=>`<div class="krow">${[...r].map(k=>k==="<"?`<button class="key wide" data-w="back" aria-label="Delete letter">Del</button>`:`<button class="key${ks[k]?" k"+ks[k][0]:""}" data-w="${k}"${ks[k]?` aria-label="${k}, ${WD_WORD[ks[k]]}"`:""}>${k}</button>`).join("")}</div>`).join("");
+  $("wdDock").hidden=u.done;$("wdDone").hidden=!u.done;$("wdMsg").hidden=u.done;
+  const st=$("wdStamp");st.hidden=!u.done;
+  if(u.done){
+    st.textContent=u.won?"Safe cracked":"Locked out";st.classList.toggle("cold",!u.won);
+    $("wdStars").textContent=starStr(wdStars(u));
+    $("wdVerdict").textContent=u.won?`Cracked in ${u.g.length} ${u.g.length===1?"guess":"guesses"}.`:`The word was ${WD_ANS}.`;
+    $("wdSummary").textContent=(u.h.length?`You revealed ${u.h.length} ${u.h.length===1?"letter":"letters"}. `:"")+"A new safe arrives at midnight.";
+  }else{const row=$("wdRow");if(row){row.style.scrollMarginBottom=($("wdDock").offsetHeight+10)+"px";row.scrollIntoView({block:"nearest"})}}
+  $("wdHint").disabled=known.filter(Boolean).length>=4;
+}
+function wdType(ch){const u=S.wd;if(u.done||u.cur.length>=5)return;u.cur+=ch;click();wdSay("");commitWd();if(S.set.voice)speak(ch,true)}
+function wdBack(){const u=S.wd;if(u.done||!u.cur)return;u.cur=u.cur.slice(0,-1);click();wdSay("");commitWd()}
+function wdNo(m){wdSay(m);tone("bad");if(S.set.voice)speak(m,true);const r=$("wdRow");if(r){r.classList.remove("shake");void r.offsetWidth;r.classList.add("shake")}}
+function wdEnter(){
+  const u=S.wd;if(u.done)return;
+  if(u.cur.length<5)return wdNo("Five letters needed.");
+  if(VALID&&!VALID.has(u.cur.toLowerCase()))return wdNo("Not in the word list.");
+  const g=u.cur,m=wdMarks(g);u.g.push(g);u.cur="";
+  if(g===WD_ANS){u.done=u.won=true;commitWd();tone("good");tell(`Safe cracked in ${u.g.length}. ${wdStars(u)} of 3 stars.`);return}
+  if(u.g.length>=6){u.done=true;commitWd();tone("bad");tell(`Locked out. The word was ${WD_ANS}.`);return}
+  wdSay(`${6-u.g.length} ${6-u.g.length===1?"try":"tries"} left.`);commitWd();
+  const spoken=g.split("").map((l,k)=>l+", "+WD_WORD[m[k]]).join(". ")+".";live(spoken);if(S.set.voice)speak(spoken);
+}
+function wdHint(){
+  const u=S.wd;if(u.done)return;const known=wdKnown(),p=known.findIndex(x=>!x);if(p<0)return;
+  u.h.push(p);tone("lead");const m=`Letter ${p+1} is ${WD_ANS[p]}. That cost a star.`;wdSay(m);commitWd();live(m);if(S.set.voice)speak(m,true);
+}
+function wdKey(e){const u=S.wd;if(!u||u.done)return;
+  if(/^[a-zA-Z]$/.test(e.key))wdType(e.key.toUpperCase());else if(e.key==="Backspace")wdBack();else if(e.key==="Enter"&&e.target.tagName!=="BUTTON")wdEnter()}
+$("wkeys").onclick=e=>{const k=e.target.closest("button")?.dataset.w;if(!k)return;k==="back"?wdBack():wdType(k)};
+$("wdEnter").onclick=wdEnter;$("wdHint").onclick=wdHint;
+$("wdAgain").onclick=()=>{S.wd=freshWd();wdSay("");commitWd();scrollTo(0,0)};
+const VIEWS={cryptic:["viewCryptic","tabCryptic"],sudoku:["viewSudoku","tabSudoku"],safe:["viewSafe","tabSafe"]};
+const HASH={cryptic:"cryptic",sudoku:"sudoku",safe:"safecracker"};
+const fromHash=()=>location.hash==="#sudoku"?"sudoku":location.hash==="#safecracker"?"safe":"cryptic";
+function show(v){
+  view=VIEWS[v]?v:"cryptic";hush();
+  for(const k in VIEWS){$(VIEWS[k][0]).hidden=k!==view;$(VIEWS[k][1]).setAttribute("aria-selected",String(k===view))}
+  if(view==="sudoku"){if(!suOk(S.su))S.su=freshSu();renderSu()}
+  else if(view==="safe"){if(!wdOk(S.wd))S.wd=freshWd();renderWd()}
+  else render();
+}
+for(const k in VIEWS)$(VIEWS[k][1]).onclick=()=>{try{location.hash=HASH[k]}catch(e){}show(k)};
+addEventListener("hashchange",()=>{const v=fromHash();if(v!==view)show(v)});
+
+/* ---------- help: a tab per game, each with a step-by-step animated explainer */
+const vclue=h=>`<div class="v-clue">${h} <span class="len">(5)</span></div>`;
+const vstars=(a,b)=>`<div class="v-row v-stars"><span>${a}</span>${b?`<span class="v-pop" style="animation-delay:1.9s">&rarr; ${b}</span>`:""}</div>`;
+function vgrid(o={}){
+  const val=(r,c)=>((3*(r%3)+(r/3|0)+c)%9)+1,blank=(r,c)=>r===4?c===4:((r*3+c*5)%4===0||(r+c)%5===0);
+  let h='<div class="v-grid">';
+  for(let i=0;i<81;i++){const r=i/9|0,c=i%9,b=(r/3|0)*3+(c/3|0),cls=[c%3===2&&c<8?"bx":"",r%3===2&&r<8?"by":""];let t=blank(r,c)?"":val(r,c);
+    if(o.seq){if(r===o.row)cls.push("hl a1");else if(c===o.col)cls.push("hl a2");else if(b===o.box)cls.push("hl a3")}
+    if(o.sel!=null){const sr=o.sel/9|0,sc=o.sel%9;if(i===o.sel)cls.push("sel");else if(r===sr||c===sc||b===(sr/3|0)*3+(sc/3|0))cls.push("hl")}
+    if(o.fill&&i===o.sel){t=`<b class="v-pop" style="animation-delay:1.6s">${o.fill}</b>`;cls.push(o.bad?"bad":"new")}
+    if(o.bad&&i===o.clash)cls.push("bad");
+    if(o.notes&&i===o.sel){t=`<b class="v-pop" style="animation-delay:1.4s">${o.notes}</b>`;cls.push("pm")}
+    h+=`<span class="${cls.join(" ").trim()}">${t}</span>`}
+  return h+"</div>";
+}
+const vrow=(w,m,pop)=>`<div class="wrow" style="--t:34px">${w.split("").map((l,k)=>`<span class="wt ${({p:"placed",n:"near",o:"out"})[m[k]]||"cur"}">${pop?`<b class="v-pop" style="font-weight:400;animation-delay:${.3+k*.3}s">${l}</b>`:l}</span>`).join("")}</div>`;
+const VID={
+ C:[
+  {cap:"Every cryptic clue gives you two routes to the same answer.",html:vclue("Rough night for the object")},
+  {cap:"One end of the clue is a plain definition. Here it is \"the object\".",html:vclue('Rough night for <b class="v-mark">the object</b>')+'<div class="v-tags"><span class="v-tag v-in">Definition</span></div>'},
+  {cap:"The rest is wordplay. \"Rough\" is a signal to rearrange the letters of \"night\".",html:vclue('<b class="v-sig">Rough</b> <b class="v-fod">night</b> for the object')+'<div class="v-tags"><span class="v-tag v-in">Signal: rearrange</span><span class="v-tag v-in d2">Letters to use</span></div>'},
+  {cap:"Shuffle NIGHT and you get THING, which is an object. Both routes agree.",html:'<div class="v-tiles">'+[["T",4],["H",2],["I",-1],["N",-3],["G",-2]].map(([l,d])=>`<span style="--dx:${d*42}px">${l}</span>`).join("")+"</div>"},
+  {cap:"Type the answer on the keys, then press Check answer.",html:'<div class="v-slots">'+"THING".split("").map((l,k)=>`<span><b class="v-pop" style="animation-delay:${.4+k*.35}s">${l}</b></span>`).join("")+'</div><div class="v-stamp v-pop" style="animation-delay:2.5s">Case closed</div>'},
+  {cap:"Stuck? Buy a lead: the method, the definition or a letter. Each one costs a star.",html:'<div class="v-row"><span class="v-chip on">The method</span><span class="v-chip">The definition</span><span class="v-chip">A letter</span></div>'+vstars("★★★","★★☆")},
+  {cap:"There are five clues a day, easiest first. Fifteen stars is a perfect day.",html:'<div class="v-row">'+[1,2,3,4,5].map(n=>`<span class="v-num${n<3?" on":""}">0${n}${n<3?" ✓":""}</span>`).join("")+"</div>"+vstars("6 of 15 stars")}
+ ],
+ W:[
+  {cap:"The safe opens with a hidden five-letter word. You have six tries to find it.",html:vrow("     ","")+vrow("     ","")},
+  {cap:"Type any real five-letter word, then press Enter guess.",html:vrow("STRAW","",true)},
+  {cap:"A dark tile means the letter is in the right place. Here the word starts with S.",html:vrow("STRAW","poooo".replace(/o/g,"-"))},
+  {cap:"A dashed amber tile is in the word but in another place. A struck-out letter is not in the word.",html:vrow("STRAW","ponno")},
+  {cap:"Use what you learn for the next guess. Fewer guesses earn more stars.",html:vrow("STRAW","ponno")+vrow("SHARK","ppppp",true)+vstars("★★★")}
+ ],
+ S:[
+  {cap:"Fill the grid so that every row, every column and every box holds 1 to 9, each once.",dur:6000,html:vgrid({seq:true,row:1,col:6,box:3})},
+  {cap:"Tap an empty square. Its row, column and box light up to show what is already used.",html:vgrid({sel:40})},
+  {cap:"Work out the missing digit, then tap its number key to fill the square.",html:vgrid({sel:40,fill:9})},
+  {cap:"Not sure yet? Turn on Notes and pencil in the digits that could fit.",html:vgrid({sel:0,notes:"1 9"})},
+  {cap:"A digit that repeats in its row, column or box is marked at once. Check marks wrong squares for free.",html:vgrid({sel:40,fill:6,bad:true,clash:37})},
+  {cap:"A hint fills one square and costs a star. Solve the grid unaided to keep all three.",html:vstars("★★★","★★☆")+'<div class="v-row"><span class="v-chip on">Hint</span><span class="v-chip">Check</span></div>'}
+ ]
+};
+const players={};
+function makePlayer(k){
+  const sc=VID[k],root=$("vid"+k),btn=root.querySelector('[data-v="play"]'),snd=root.querySelector('[data-v="sound"]');
+  const P={i:0,playing:false,sound:false,token:0};
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  function draw(){$("vs"+k).innerHTML=sc[P.i].html;$("vc"+k).textContent=sc[P.i].cap;$("vb"+k).style.width=((P.i+1)/sc.length*100)+"%";$("vn"+k).textContent=`${P.i+1} of ${sc.length}`;btn.textContent=P.playing?"Pause":(P.i===sc.length-1?"Replay":"Play")}
+  async function run(){
+    const my=++P.token;
+    while(P.playing&&my===P.token){
+      draw();
+      await Promise.all([wait(sc[P.i].dur||4800),P.sound?speak(sc[P.i].cap):null]);
+      if(my!==P.token||!P.playing)return;
+      if(P.i===sc.length-1){P.playing=false;draw();return}
+      P.i++;
+    }
+  }
+  P.stop=()=>{if(P.playing||P.sound)hush();P.playing=false;P.token++;draw()};
+  P.go=n=>{P.stop();P.i=Math.max(0,Math.min(sc.length-1,n));draw();if(P.sound)speak(sc[P.i].cap)};
+  root.onclick=e=>{const v=e.target.closest("button")?.dataset.v;if(!v)return;
+    if(v==="prev")P.go(P.i-1);else if(v==="next")P.go(P.i+1);
+    else if(v==="sound"){P.sound=!P.sound;snd.setAttribute("aria-pressed",String(P.sound));snd.textContent=P.sound?"Voice on":"Voice off";if(!P.sound)hush();else if(!P.playing)speak(sc[P.i].cap)}
+    else if(P.playing)P.stop();else{if(P.i===sc.length-1)P.i=0;P.playing=true;run()}};
+  if(!(canBrowser))snd.hidden=true;
+  draw();return P;
+}
+function helpTab(k){
+  for(const x of ["C","S","W"]){$("help"+x).hidden=x!==k;$("helpTab"+x).setAttribute("aria-selected",String(x===k));players[x]&&players[x].stop()}
+  $("help").scrollTop=0;
+}
+players.C=makePlayer("C");players.S=makePlayer("S");players.W=makePlayer("W");
+$("helpTabC").onclick=()=>helpTab("C");$("helpTabS").onclick=()=>helpTab("S");$("helpTabW").onclick=()=>helpTab("W");
+$("help").addEventListener("close",()=>{players.C.stop();players.S.stop();players.W.stop()});
+/* opening screen: shown once per visit, for a moment, and skipped with a tap */
+(()=>{const sp=$("splash");if(!sp)return;
+  const off=()=>{if(sp.classList.contains("off"))return;sp.classList.add("off");try{sessionStorage.setItem("clue-noir-seen","1")}catch(e){}setTimeout(()=>sp.remove(),600)};
+  sp.onclick=off;const img=sp.querySelector("img"),go=()=>setTimeout(off,1900);
+  if(img.complete)go();else{img.onload=go;img.onerror=off}
+  setTimeout(off,5000);
+})();
+/* when hosted as its own site, keep a copy for offline play; refused (harmlessly) inside Claude */
+try{if(!window.claude&&"serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+function start(d){const l=load();S=valid(d)?d:(valid(l)?l:blank());S.set=Object.assign({},DEF,S.set||loadSet());window.claude?.hot?.snapshot(()=>S);render();if(fromHash()!=="cryptic")show(fromHash())}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
