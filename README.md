@@ -33,6 +33,10 @@ Use **Code → Download ZIP** on the repository page. The game is plain HTML, CS
 | `splash.jpg`, `icon.png`, `icon-512.png` | Opening screen and app icon |
 | `manifest.webmanifest`, `sw.js` | Make the game installable and playable offline |
 
+## Feedback
+
+Found a clue that feels unfair, or something that does not work? [Open an issue](https://github.com/jarrodcross/clue-noir/issues/new). Each solved puzzle in the game also has its own report link. Please do not post answers.
+
 ## Notes
 
 - Progress and settings are saved in the browser on the device you play on.
