@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clue Noir</title>
-<meta name="claude:search" content="Clue Noir is a daily puzzle page with a film noir detective look and three games on tabs: cryptic clues, sudoku and Safecracker. The cryptic game gives five rated crossword-style clues a day, sudoku gives one nine by nine number grid a day, and Safecracker is a five-letter word guessing game with six tries and marks for right and misplaced letters. It has help with animated explainers, settings, a pencil sound and a high-contrast low vision mode, and resembles a newspaper puzzle page.">
+<meta name="claude:search" content="Clue Noir is a daily puzzle page with a film noir detective look and three games on tabs: cryptic clues, sudoku and Safecracker. Each game gives one new puzzle a day: a rated cryptic crossword-style clue with leads and an explanation, a nine by nine sudoku grid, and a five-letter word to find in six tries. It has help with animated explainers, settings, a pencil sound and a high-contrast low vision mode, and resembles a newspaper puzzle page.">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -78,7 +78,7 @@ h1{font:400 46px/0.95 var(--display);margin:0;color:#ffd98a;text-shadow:0 0 5px 
   <button role="tab" id="tabSafe" aria-selected="false" aria-controls="viewSafe">Safecracker</button>
 </nav>
 <div class="view" id="viewCryptic" role="tabpanel" aria-labelledby="tabCryptic">
-<div class="progress">
+<div class="progress" hidden>
   <div class="chips" id="chips" aria-hidden="true"></div>
   <div class="score"><b id="starCount">0</b> of 15 stars</div>
 </div>
@@ -149,7 +149,8 @@ h1{font:400 46px/0.95 var(--display);margin:0;color:#ffd98a;text-shadow:0 0 5px 
   <h2 class="label">Debrief</h2>
   <p><span class="stars" id="stars"></span> <strong id="verdict"></strong></p>
   <p id="explain"></p>
-  <button class="primary" id="next">Next case</button>
+  <p>A new clue arrives at midnight.</p>
+  <button class="primary" id="next">Replay today's clue</button>
 </section>
 
 
@@ -425,7 +426,7 @@ body.lv::before{display:none}
       </div>
       <h3>How to play</h3>
       <ol>
-        <li>Each day brings one case file of five cryptic clues, easiest first.</li>
+        <li>Each day brings one new cryptic clue. Mondays are the easiest and the week gets harder.</li>
         <li>Read the clue. The number in brackets is the answer's length.</li>
         <li>Type your answer on the keys and press Check answer. A wrong guess costs nothing.</li>
         <li>Stuck? Buy a lead, or have the clue read aloud.</li>
@@ -433,7 +434,7 @@ body.lv::before{display:none}
       <h3>Reading a cryptic clue</h3>
       <p>Every clue has a plain definition at one end and wordplay at the other. Both lead to the same answer. The trick is working out where one stops and the other starts.</p>
       <h3>Stars and leads</h3>
-      <p>A solved case earns three stars. Each lead you buy takes one away, down to a minimum of one. Closing a case unsolved earns none. Fifteen stars is a perfect day.</p>
+      <p>A solved clue earns three stars. Each lead you buy takes one away, down to a minimum of one. Asking to be shown the answer earns none.</p>
       <h3>Difficulty</h3>
       <p>Each clue is rated out of 10. Ratings of 1 to 3 use one simple trick, 4 to 6 need a less obvious reading, and 7 and above combine tricks or use rarer words.</p>
       <h3>The nine methods</h3>
@@ -522,7 +523,7 @@ body.lv::before{display:none}
     <button class="lead" id="hMethod">The method<small>Names the type of clue.</small></button>
     <button class="lead" id="hDef">The definition<small>Marks the plain definition inside the clue.</small></button>
     <button class="lead" id="hLetter">A letter<small>Fills in the next blank.</small></button>
-    <button class="quit" id="quit">Close this case unsolved, for no stars</button>
+    <button class="quit" id="quit">Show the answer, for no stars</button>
   </div>
 </dialog>
 <dialog id="settings" aria-labelledby="setTitle">
@@ -542,55 +543,18 @@ body.lv::before{display:none}
 </dialog>
 
 </main>
+<script src="clues.js"></script>
 <script>
-const C=(a,m,r,c,d,x)=>({a,m,r,c,d,x});
-const SETS=[
-[C("THING","Anagram",2,"Rough night for the object",["the object"],"\"Rough\" tells you to rearrange NIGHT. Shuffle the letters and you get THING, the object."),
- C("TAIL","Double definition",3,"Shadow the rear end",["Shadow","the rear end"],"Two definitions side by side. To shadow someone is to TAIL them, and a TAIL is the rear end."),
- C("SCAM","Container",4,"Sam pockets a hundred: it's a swindle",["a swindle"],"SAM pockets C, the Roman numeral for a hundred: S(C)AM."),
- C("HEAT","Deletion",5,"Swindler loses head: it's the police",["the police"],"A swindler is a CHEAT. Take off the first letter and HEAT remains, old slang for the police."),
- C("FINGERPRINTS","Cryptic definition",7,"They're taken at the scene and left at the scene",["They're taken at the scene and left at the scene"],"No wordplay, only a misleading description. The police take them at the scene, and the culprit leaves them there.")],
-[C("FINE","Double definition",2,"Penalty is OK",["Penalty","OK"],"Two definitions. A FINE is a penalty, and FINE also means OK."),
- C("NOIR","Hidden word",3,"Dark genre found among casino irregulars",["Dark genre"],"\"Found among\" says the answer hides inside the words: casiNO IRregulars."),
- C("STEEL","Homophone",4,"Rob, we hear, for a hard metal",["a hard metal"],"\"We hear\" signals a sound-alike. To rob is to STEAL, which sounds like STEEL."),
- C("POINTER","Double definition",5,"Clue from a gun dog",["Clue","a gun dog"],"Two definitions. A POINTER is a clue, and a breed of gun dog."),
- C("ALIBI","Charade",7,"Excuse a Liberal, one",["Excuse"],"Three parts in a row: A, then LIB (short for Liberal), then I (one). A + LIB + I is an excuse.")],
-[C("SILENT","Anagram",2,"Quiet! Listen, agitated",["Quiet"],"\"Agitated\" tells you to rearrange LISTEN into SILENT, quiet."),
- C("LIAR","Hidden word",3,"Somewhat familiar fibber",["fibber"],"\"Somewhat\" means part of the next word: famiLIAR. A liar is a fibber."),
- C("MOLE","Double definition",3,"Spy with a spot on the skin",["Spy","a spot on the skin"],"Two definitions. A MOLE is a spy inside an organisation, and a spot on the skin."),
- C("HANDCUFF","Charade",6,"Pass a blow to restrain",["restrain"],"Pass is HAND and a blow is CUFF. Join them for HANDCUFF, to restrain."),
- C("WITNESS","Charade",8,"Humour on the headland: one saw it all",["one saw it all"],"Humour is WIT and a headland is a NESS. WIT + NESS is the one who saw it all.")],
-[C("DIRECT","Anagram",3,"Bad credit is straight to the point",["straight to the point"],"\"Bad\" tells you to rearrange CREDIT into DIRECT, straight to the point."),
- C("STAR","Reversal",3,"Rats sent back for a celebrity",["a celebrity"],"\"Sent back\" reverses RATS to give STAR, a celebrity."),
- C("KNIGHT","Homophone",4,"Dark time, we hear, for a chess piece",["a chess piece"],"The dark time is NIGHT. \"We hear\" points to its sound-alike, KNIGHT, a chess piece."),
- C("DETECTIVE","Cryptic definition",5,"One who works on cases but never opens luggage?",["One who works on cases but never opens luggage?"],"No wordplay here, only a misleading description. The cases are investigations, not suitcases."),
- C("MOTIVE","Anagram",6,"Tom, I've cracked: that's the reason",["the reason"],"\"Cracked\" tells you to rearrange TOM IVE. The letters make MOTIVE, the reason.")],
-[C("LEADER","Anagram",3,"Crooked dealer becomes the boss",["the boss"],"\"Crooked\" tells you to rearrange DEALER into LEADER, the boss."),
- C("HEIST","Hidden word",3,"Some of the Istanbul robbery",["robbery"],"\"Some of\" says the answer hides in the next words: tHE ISTanbul."),
- C("LOCK","Deletion",4,"Timepiece loses its head: it's a fastener",["a fastener"],"A timepiece is a CLOCK. Take off the first letter and LOCK remains, a fastener."),
- C("PASSPORT","Charade",4,"Hand over wine for a travel document",["a travel document"],"To hand over is to PASS, and PORT is a wine. Join them for PASSPORT."),
- C("RANSOM","Charade",8,"Fled with most of some: the kidnapper's demand",["the kidnapper's demand"],"Fled is RAN. \"Most of some\" is SOM, the word SOME without its last letter. RAN + SOM.")],
-[C("ACTED","Anagram",2,"Nervous cadet performed",["performed"],"\"Nervous\" tells you to rearrange CADET into ACTED, performed."),
- C("SNUG","Reversal",3,"Guns sent back? Cosy",["Cosy"],"\"Sent back\" reverses GUNS to give SNUG, cosy."),
- C("CELL","Homophone",4,"Flog, we hear, a prison room",["a prison room"],"To flog is to SELL. \"We hear\" points to its sound-alike, CELL, a prison room."),
- C("CROOK","Container",5,"Villain has cook keeping right",["Villain"],"COOK keeps R, short for right, inside it: C(R)OOK, a villain."),
- C("INFORMER","Charade",8,"Fit and well, with hesitation: he's a grass",["a grass"],"Fit and well is IN FORM, and a hesitation is ER. IN FORM + ER is a grass, British slang for a police informer.")],
-[C("ARSON","Hidden word",3,"Pearson hides a fiery crime",["a fiery crime"],"\"Hides\" says the answer sits inside the name: peARSON."),
- C("TOOL","Reversal",3,"Stolen goods sent back for a device",["a device"],"Stolen goods are LOOT. \"Sent back\" reverses it to give TOOL, a device."),
- C("BLACKMAIL","Charade",4,"Dark post is extortion",["extortion"],"Dark is BLACK and post is MAIL. Join them for BLACKMAIL."),
- C("SUSPECT","Anagram",6,"Cups set out for one being watched",["one being watched"],"\"Out\" tells you to rearrange CUPS SET into SUSPECT."),
- C("BRIBE","Container",7,"Insect swallows bone: that's a backhander",["a backhander"],"The insect is a BEE and the bone is a RIB. BEE swallows RIB: B(RIB)E, a backhander.")]
-];
 const KEY="clue-noir-daily-v1",SKEY="clue-noir-settings",$=id=>document.getElementById(id);
 const now=new Date(),TODAY=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5);
-const ANCHOR=Math.floor(Date.UTC(2026,11,21)/864e5),CASES=SETS[(((TODAY-ANCHOR)%7)+7)%7],N=CASES.length;
+const ANCHOR=Math.floor(Date.UTC(2026,11,21)/864e5),CASES=[CLUES[(((TODAY-ANCHOR)%CLUES.length)+CLUES.length)%CLUES.length]],N=1;
 const DATE=now.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
 let touched=false,S,tts=null,speaking=false,audio=null,keysFor=null;
 const canBrowser=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
 const DEF={big:false,auto:false,snd:true,rate:"1",lv:false,voice:false};
 const fresh=i=>({L:Array(CASES[i].a.length).fill(""),K:Array(CASES[i].a.length).fill(false),t:false,d:false,n:0,done:false});
-const blank=set=>({day:TODAY,i:0,res:[],cur:fresh(0),set:set||loadSet()});
-const valid=s=>s&&s.day===TODAY&&Number.isInteger(s.i)&&s.i>=0&&s.i<=N&&Array.isArray(s.res)&&(s.i===N||(s.cur&&Array.isArray(s.cur.L)&&s.cur.L.length===CASES[s.i].a.length));
+const blank=set=>({v:2,day:TODAY,i:0,res:[],cur:fresh(0),set:set||loadSet()});
+const valid=s=>s&&s.v===2&&s.day===TODAY&&Number.isInteger(s.i)&&s.i>=0&&s.i<=N&&Array.isArray(s.res)&&(s.i===N||(s.cur&&Array.isArray(s.cur.L)&&s.cur.L.length===CASES[s.i].a.length));
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(SKEY,JSON.stringify(S.set))}catch(e){}}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 function loadSet(){try{return Object.assign({},DEF,JSON.parse(localStorage.getItem(SKEY))||{})}catch(e){return Object.assign({},DEF)}}
@@ -613,7 +577,7 @@ function render(){
   $("end").hidden=!over;
   if(over){$("solved").hidden=true;return renderEnd()}
   const c=CASES[S.i],u=S.cur;
-  $("caseNo").textContent=`Case ${two(S.i+1)} · ${DATE}`;
+  $("caseNo").textContent=`Cryptic · ${DATE}`;
   $("method").innerHTML=(u.t||u.done)?"<em>"+esc(c.m)+"</em>":'<span class="redact"></span>';
   $("meter").innerHTML=Array.from({length:10},(_,k)=>`<i${k<c.r?' class="on"':""}></i>`).join("");
   $("rating").textContent=c.r+"/10";
@@ -629,7 +593,7 @@ function render(){
   if(u.done&&r){
     st.textContent=r.stars?"Case closed":"Cold case";st.classList.toggle("cold",!r.stars);
     $("stars").textContent=starStr(r.stars);$("verdict").textContent=r.stars?"Solved.":"Answer revealed.";
-    $("explain").textContent=c.x;$("next").textContent=S.i===N-1?"See your rank":"Next case";
+    $("explain").textContent=c.x;
   }
   if(!u.done&&touched){const sl=$("slots");sl.style.scrollMarginBottom=($("dock").offsetHeight+10)+"px";sl.scrollIntoView({block:"nearest"})}
   $("hMethod").disabled=u.t;$("hDef").disabled=u.d;
@@ -691,7 +655,7 @@ function tone(kind){
       g.gain.setValueAtTime(.09,t0+at);g.gain.exponentialRampToValueAtTime(.001,t0+at+.22);o.connect(g).connect(audio.destination);o.start(t0+at);o.stop(t0+at+.24)});
   }catch(e){}
 }
-const clueText=()=>{const c=CASES[S.i];return `Case ${S.i+1} of ${N}. Difficulty ${c.r} out of 10. ${c.c}. ${c.a.length} letters.`};
+const clueText=()=>{const c=CASES[S.i];return `Today's clue. Difficulty ${c.r} out of 10. ${c.c}. ${c.a.length} letters.`};
 $("say").onclick=()=>{if(speaking)return hush();const c=CASES[S.i];readOut(`${c.c}. ${c.a.length} letters.`)};
 $("spell").onclick=()=>{hush();readOut(CASES[S.i].c.split(/\s+/).map(w=>w.replace(/[^A-Za-z]/g,"").toUpperCase().split("").join(", ")).filter(Boolean).join(". Next word. ")+".")};
 $("readAns").onclick=()=>{hush();const t=S.cur.L.map(l=>l||"blank").join(", ");live(t);readOut(t)};
@@ -704,7 +668,7 @@ $("hMethod").onclick=()=>{$("leads").close();S.cur.t=true;commit();tone("lead");
 $("hDef").onclick=()=>{$("leads").close();S.cur.d=true;commit();tone("lead");tell("The definition is: "+CASES[S.i].d.join(", and also: ")+".")};
 $("hLetter").onclick=()=>{$("leads").close();const u=S.cur,a=CASES[S.i].a,k=u.K.findIndex(x=>!x);if(k<0)return;u.L[k]=a[k];u.K[k]=true;u.n++;say("");commit();tone("lead");tell(`Letter ${k+1} is ${a[k]}.`)};
 $("quit").onclick=()=>{$("leads").close();say("");const c=CASES[S.i];finish(0);tell(`The answer was ${c.a}. ${c.x}`)};
-$("next").onclick=()=>{S.i++;S.cur=S.i<N?fresh(S.i):null;say("");commit();scrollTo(0,0);tell(S.i<N?clueText():`Today's file is closed. Your rank is ${$("rank").textContent}. ${$("total").textContent}`)};
+$("next").onclick=()=>{const su=S.su,wd=S.wd;S=blank(S.set);S.su=su;S.wd=wd;touched=false;say("");commit();scrollTo(0,0);tell(clueText())};
 $("again").onclick=()=>{const su=S.su,wd=S.wd;S=blank(S.set);S.su=su;S.wd=wd;commit();scrollTo(0,0);tell(clueText())};
 $("openHelp").onclick=()=>{helpTab(view==="sudoku"?"S":view==="safe"?"W":"C");$("help").showModal()};
 $("openSettings").onclick=()=>{$("restart").textContent="Restart today's puzzle";$("restart").dataset.sure="";$("settings").showModal()};
@@ -929,7 +893,7 @@ const VID={
   {cap:"Shuffle NIGHT and you get THING, which is an object. Both routes agree.",html:'<div class="v-tiles">'+[["T",4],["H",2],["I",-1],["N",-3],["G",-2]].map(([l,d])=>`<span style="--dx:${d*42}px">${l}</span>`).join("")+"</div>"},
   {cap:"Type the answer on the keys, then press Check answer.",html:'<div class="v-slots">'+"THING".split("").map((l,k)=>`<span><b class="v-pop" style="animation-delay:${.4+k*.35}s">${l}</b></span>`).join("")+'</div><div class="v-stamp v-pop" style="animation-delay:2.5s">Case closed</div>'},
   {cap:"Stuck? Buy a lead: the method, the definition or a letter. Each one costs a star.",html:'<div class="v-row"><span class="v-chip on">The method</span><span class="v-chip">The definition</span><span class="v-chip">A letter</span></div>'+vstars("★★★","★★☆")},
-  {cap:"There are five clues a day, easiest first. Fifteen stars is a perfect day.",html:'<div class="v-row">'+[1,2,3,4,5].map(n=>`<span class="v-num${n<3?" on":""}">0${n}${n<3?" ✓":""}</span>`).join("")+"</div>"+vstars("6 of 15 stars")}
+  {cap:"One new clue arrives every day. Solve it without leads to keep all three stars.",html:vstars("★★★")}
  ],
  W:[
   {cap:"The safe opens with a hidden five-letter word. You have six tries to find it.",html:vrow("     ","")+vrow("     ","")},
@@ -988,7 +952,7 @@ $("help").addEventListener("close",()=>{players.C.stop();players.S.stop();player
 })();
 /* when hosted as its own site, keep a copy for offline play; refused (harmlessly) inside Claude */
 try{if(!window.claude&&"serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
-function start(d){const l=load();S=valid(d)?d:(valid(l)?l:blank());S.set=Object.assign({},DEF,S.set||loadSet());window.claude?.hot?.snapshot(()=>S);render();if(fromHash()!=="cryptic")show(fromHash())}
+function start(d){const l=load();S=valid(d)?d:(valid(l)?l:blank());if(l&&S!==l&&S!==d){if(l.su)S.su=l.su;if(l.wd)S.wd=l.wd;if(l.set)S.set=l.set}S.set=Object.assign({},DEF,S.set||loadSet());window.claude?.hot?.snapshot(()=>S);render();if(fromHash()!=="cryptic")show(fromHash())}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>
 </body>
