@@ -2,7 +2,7 @@
 
 A daily case file of puzzles with a film noir look. Three games, one new puzzle each per day:
 
-- **Cryptic** – one cryptic clue a day, rated out of 10, with leads, a read-aloud button and an explanation. There are 343 clues, so the list repeats after about eleven months.
+- **Cryptic** – one cryptic clue a day, rated out of 10, with leads, a read-aloud button and an explanation. There are 389 clues across three levels.
 - **Sudoku** – one 9×9 grid a day with notes, undo, hints and mistake checking.
 - **Safecracker** – find the hidden five-letter word in six tries.
 
@@ -29,7 +29,7 @@ Use **Code → Download ZIP** on the repository page. The game is plain HTML, CS
 | File | What it is |
 | --- | --- |
 | `index.html` | The whole game: markup, styles and script |
-| `clues.js` | The 343 cryptic clues, in the order they appear |
+| `clues.js` | The 389 cryptic clues, with their ratings and explanations |
 | `words.txt` | Five-letter words accepted as Safecracker guesses |
 | `scribble.wav` | Pencil sound played when a letter or number is entered |
 | `splash.jpg`, `icon.png`, `icon-512.png` | Opening screen and app icon |

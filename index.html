@@ -284,6 +284,8 @@ h1{font:400 46px/0.95 var(--display);margin:0;color:#ffd98a;text-shadow:0 0 5px 
 @media (max-width:520px){.su-acts button{font-size:13px;padding:0 2px}}
 #suDock{position:static;background:none;padding-top:2px}
 #suCheck{min-height:52px;font-size:17px;box-shadow:none}
+.sutips{margin:2px 0 0;padding-left:18px;display:grid;gap:6px;font-size:14px;line-height:1.4;color:var(--bone)}.sutips b{color:var(--lamp)}
+.lv .sutips{font-size:17px;color:#fff}.lv .sutips b{color:#ffd24a}
 .lv #suDock{background:none}
 .lv .cell{font:700 24px/1 var(--ui);color:#000;border-color:#000;padding:0}
 .lv .cell.given{background:#cfcfcf}.lv .cell.peer{background:#fff3c4}.lv .cell.given.peer{background:#cfcfcf}
@@ -312,12 +314,17 @@ h1{font:400 46px/0.95 var(--display);margin:0;color:#ffd98a;text-shadow:0 0 5px 
 <div class="dock" id="suDock">
   <div class="keys"><div class="krow" id="pad"></div></div>
   <div class="under su-acts">
-    <button class="plain" id="suNotes" aria-pressed="false">Notes</button>
+    <button class="plain" id="suNotes" aria-pressed="false">Notes off</button>
     <button class="plain" id="suErase">Erase</button>
     <button class="plain" id="suUndo">Undo</button>
     <button class="plain" id="suHint">Hint</button>
   </div>
   <button class="primary" id="suCheck">Check grid</button>
+  <ul class="sutips" id="suTips">
+    <li><b>Notes</b> switches between entering answers and small pencil marks. Tap it to turn it on, and again to turn it off. It lights up and reads "Notes on" while you are pencilling.</li>
+    <li><b>Erase</b> empties the square you have selected, whatever is in it.</li>
+    <li><b>Undo</b> takes back your last move, wherever it was, one step at a time. It also brings back anything you erased.</li>
+  </ul>
 </div>
 </div>
 
@@ -545,10 +552,10 @@ body.lv::before{display:none}
       <ol>
         <li>Tap an empty square. Its row, column and box light up.</li>
         <li>Tap a number key to fill it. Tap the same number again to clear it, or use Erase.</li>
-        <li>Turn on Notes to pencil small candidate digits into a square. Turn it off to enter answers again.</li>
+        <li>Tap Notes to switch to pencil marks: number keys then add or remove small candidate digits in the square. The button lights up and reads "Notes on". Tap it again to go back to entering answers.</li>
         <li>A digit that repeats in its row, column or box is marked straight away.</li>
         <li>Press Check grid to mark any wrong squares. It costs nothing.</li>
-        <li>Undo takes back your last entry or erase, as many steps as you like. A hint cannot be undone.</li>
+        <li>Erase and Undo are different. Erase empties the square you have selected. Undo takes back your last move, wherever it was, and can be pressed again to go back further; it also restores a square you erased by mistake. A hint cannot be undone.</li>
       </ol>
       <h3>Stars and hints</h3>
       <p>A solved grid earns three stars. A hint fills one square with the right digit and takes one star away, down to a minimum of one.</p>
@@ -639,8 +646,8 @@ let touched=false,S,tts=null,speaking=false,audio=null,keysFor=null;
 const canBrowser=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
 const DEF={big:false,auto:false,snd:true,rate:"1",lv:false,voice:false,lc:1,ls:1,lw:1};
 const fresh=i=>({L:Array(CASES[i].a.length).fill(""),K:Array(CASES[i].a.length).fill(false),t:false,d:false,n:0,done:false});
-const blank=set=>{set=set||loadSet();CASES=[cryClue(lvl(set.lc))];return {v:2,day:TODAY,lc:lvl(set.lc),i:0,res:[],cur:fresh(0),set}};
-const valid=s=>s&&s.v===2&&s.day===TODAY&&s.set&&s.lc===lvl(s.set.lc)&&(CASES=[cryClue(s.lc)])&&Number.isInteger(s.i)&&s.i>=0&&s.i<=N&&Array.isArray(s.res)&&(s.i===N||(s.cur&&Array.isArray(s.cur.L)&&s.cur.L.length===CASES[s.i].a.length));
+const blank=set=>{set=set||loadSet();CASES=[cryClue(lvl(set.lc))];return {v:3,day:TODAY,lc:lvl(set.lc),i:0,res:[],cur:fresh(0),set}};
+const valid=s=>s&&s.v===3&&s.day===TODAY&&s.set&&s.lc===lvl(s.set.lc)&&(CASES=[cryClue(s.lc)])&&Number.isInteger(s.i)&&s.i>=0&&s.i<=N&&Array.isArray(s.res)&&(s.i===N||(s.cur&&Array.isArray(s.cur.L)&&s.cur.L.length===CASES[s.i].a.length));
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(SKEY,JSON.stringify(S.set))}catch(e){}bank()}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 function loadSet(){try{return Object.assign({},DEF,JSON.parse(localStorage.getItem(SKEY))||{})}catch(e){return Object.assign({},DEF)}}
@@ -833,7 +840,7 @@ function renderSu(){
     const notes=!v&&u.n[i]?`<span class="pm" aria-hidden="true">${[1,2,3,4,5,6,7,8,9].map(d=>`<span>${u.n[i]&1<<d?d:""}</span>`).join("")}</span>`:"";
     const label=`Row ${r+1}, column ${c+1}: ${v?v+(given?", given":hint?", from a hint":(clash||wrong)?", clashes":""):"empty"}`;
     return `<button class="${cls}" data-i="${i}" aria-label="${label}"${u.done?" disabled":""}>${v||notes}</button>`}).join("");
-  $("suNotes").setAttribute("aria-pressed",u.notes?"true":"false");
+  $("suNotes").setAttribute("aria-pressed",u.notes?"true":"false");$("suNotes").textContent=u.notes?"Notes on":"Notes off";
   $("suDock").hidden=u.done;$("suDone").hidden=!u.done;$("suStamp").hidden=!u.done;$("suMsg").hidden=u.done;
   if(u.done){const st=Math.max(1,3-u.h.length);$("suStars").textContent=starStr(st);$("suSummary").textContent=`You used ${u.h.length} ${u.h.length===1?"hint":"hints"} on the ${LEVELS[u.lv].toLowerCase()} grid. A new grid arrives at midnight.`}
 }
@@ -889,7 +896,7 @@ function suKey(e){
 $("pad").innerHTML=[1,2,3,4,5,6,7,8,9].map(d=>`<button class="key" data-d="${d}" aria-label="Enter ${d}">${d}</button>`).join("");
 $("pad").onclick=e=>{const d=e.target.closest("button")?.dataset.d;if(d)suDigit(Number(d))};
 $("grid").onclick=e=>{const b=e.target.closest("button");if(b)suPick(Number(b.dataset.i))};
-$("suNotes").onclick=()=>{S.su.notes=!S.su.notes;suSay(S.su.notes?"Notes on: numbers go in small.":"");commitSu()};
+$("suNotes").onclick=()=>{S.su.notes=!S.su.notes;suSay(S.su.notes?"Notes on: numbers go in small. Tap Notes to stop.":"Notes off: numbers go in as answers.");commitSu()};
 $("suErase").onclick=suErase;$("suUndo").onclick=suUndo;$("suHint").onclick=suHint;$("suCheck").onclick=suCheck;
 $("suAgain").onclick=()=>{S.su=freshSu();suSay("");commitSu();scrollTo(0,0)};
 /* ---------- safecracker: a five-letter word, six tries, one word a day */
@@ -1066,7 +1073,7 @@ function vgrid(o={}){
     h+=`<span class="${cls.join(" ").trim()}">${t}</span>`}
   return h+"</div>";
 }
-const SU_BTNS=["Notes","Erase","Undo","Hint"];
+const SU_BTNS=["Notes off","Erase","Undo","Hint"];
 /* cap: one idea, about a dozen words. anim: when the step's animation ends (ms), so the step never moves on before it */
 const VID={
  C:{go:"cryptic",goLabel:"Play today's clue",sum:"You know how a cryptic clue works: a definition plus wordplay.",steps:[
@@ -1085,9 +1092,10 @@ const VID={
   {cap:"And so does every box of nine squares.",html:vgrid({box:3}),anim:900},
   {cap:"Tap a square to see what its row, column and box use.",html:vgrid({sel:40})},
   {cap:"Work out the missing digit and tap its number key.",html:vgrid({sel:40,fill:9}),anim:1400},
-  {cap:"Notes pencils in digits you are not sure of.",html:vgrid({sm:true,sel:0,notes:"1 9"})+vbtns(SU_BTNS,"Notes"),anim:1400},
+  {cap:"Tap Notes to pencil in digits. Tap it again to stop.",html:vgrid({sm:true,sel:0,notes:"1 9"})+vbtns(["Notes on","Erase","Undo","Hint"],"Notes on"),anim:1400},
   {cap:"A repeated digit is marked. Check grid marks wrong squares for free.",html:vgrid({sm:true,sel:40,fill:6,bad:true,clash:37})+vbtns(["Check grid"],"Check grid"),anim:1400},
-  {cap:"Undo takes back your last entry.",html:vgrid({sm:true,sel:40})+vbtns(SU_BTNS,"Undo"),anim:900},
+  {cap:"Erase empties the selected square.",html:vgrid({sm:true,sel:40})+vbtns(SU_BTNS,"Erase"),anim:900},
+  {cap:"Undo takes back your last move, one step at a time.",html:vgrid({sm:true,sel:40})+vbtns(SU_BTNS,"Undo"),anim:900},
   {cap:"A hint fills one square and costs a star.",html:vbtns(SU_BTNS,"Hint")+vstars("★★★","★★☆"),anim:1600}
  ]},
  W:{go:"safe",goLabel:"Crack today's safe",sum:"You can read the three marks. You have six tries to crack the safe.",steps:[
@@ -1177,7 +1185,7 @@ if(window.claude)document.body.classList.add("inclaude");
   requestAnimationFrame(tick);sp.onclick=off;
 })();
 /* versions: each release carries a build number; a newer one on the server shows an update bar, so nobody needs to reinstall */
-const BUILD=25,BUILT="25 Dec 2026";
+const BUILD=26,BUILT="25 Dec 2026";
 const FILES=["./","index.html","clues.js","words.txt","sw.js","manifest.webmanifest","version.json"];
 $("verText").textContent=`Version ${BUILD} · ${BUILT}`;
 async function latest(){try{const r=await fetch("version.json",{cache:"no-store"});if(!r.ok)return null;const j=await r.json();return Number(j.build)||null}catch(e){return null}}
