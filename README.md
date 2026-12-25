@@ -3,8 +3,10 @@
 A daily case file of puzzles with a film noir look. Three games, one new puzzle each per day:
 
 - **Cryptic** – one cryptic clue a day, rated out of 10, with leads, a read-aloud button and an explanation. There are 343 clues, so the list repeats after about eleven months.
-- **Sudoku** – one 9×9 grid a day with notes, hints and mistake checking.
+- **Sudoku** – one 9×9 grid a day with notes, undo, hints and mistake checking.
 - **Safecracker** – find the hidden five-letter word in six tries.
+
+Each game has three levels, set in Settings: easy, medium and hard. Every level has its own puzzle each day.
 
 Also included: help with animated explainers for each game, settings, a pencil entry sound, and a high-contrast low vision mode with spoken feedback.
 
