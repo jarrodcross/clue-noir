@@ -217,7 +217,21 @@ h1{font:400 46px/0.95 var(--display);margin:0;color:#ffd98a;text-shadow:0 0 5px 
 .stars{color:var(--lamp);letter-spacing:.15em}
 .primary{background:var(--lamp);color:var(--night);border:0;border-radius:4px;padding:13px 20px;box-shadow:0 0 22px rgba(240,181,74,.3)}
 .plain{background:rgba(20,25,34,.85);border:1px solid #4a5263;border-radius:4px;padding:12px 16px}
-.under{display:flex;gap:8px}.under button{flex:1;min-height:46px;padding:0 10px}.under .primary{box-shadow:none}
+.under{display:flex;gap:6px}.under button{flex:1 1 0;min-height:46px;padding:0 4px;font-size:14px}.under .primary{box-shadow:none}
+.lv .under{flex-wrap:wrap}.lv .under button{flex:1 1 40%;font-size:17px}
+.padwords,.padtiles,.padacts{display:flex;flex-wrap:wrap;gap:6px}
+.padword{min-height:44px;padding:0 12px;background:rgba(10,13,18,.6);border:1px solid #4a5263;border-radius:22px;font:400 16px/1 var(--type)}
+.padword[aria-pressed="true"]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.padtiles{min-height:52px;align-items:center}
+.ptile{width:38px;height:46px;padding:3px 0 0;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:4px;font:400 24px/1 var(--type);box-shadow:0 2px 0 #05070a}
+.pslot{width:38px;height:46px;border-bottom:3px solid var(--dim)}
+.padtiles.try .ptile{background:var(--lamp)}
+.padacts button{flex:1 1 auto;min-height:44px;font-size:14px}
+.padempty{font-size:14px;color:var(--dim)}
+#padUse{box-shadow:none;min-height:48px}
+.lv .padword{background:#000;border:2px solid #fff;font:600 18px/1 var(--ui)}.lv .padword[aria-pressed="true"]{background:#ffd24a;color:#000;border-color:#ffd24a}
+.lv .ptile{background:#fff;color:#000;border-color:#fff;font:700 26px/1 var(--ui);padding:0;box-shadow:none}.lv .padtiles.try .ptile{background:#ffd24a;border-color:#ffd24a}
+.lv .pslot{border-color:#fff}.lv .padempty{color:#fff;font-size:16px}
 .lead{display:block;width:100%;min-height:58px;text-align:left;background:rgba(10,13,18,.6);border:1px solid #4a5263;border-radius:4px;padding:10px 14px;font-weight:600;font-size:16px}
 .lead small{display:block;margin-top:3px;font-weight:400;font-size:13px;color:var(--dim)}
 .quit{display:block;min-height:44px;margin:0 auto;background:none;border:0;padding:8px 0;font-weight:400;font-size:15px;color:var(--bone);text-decoration:underline;text-underline-offset:3px}
@@ -243,7 +257,7 @@ h1{font:400 46px/0.95 var(--display);margin:0;color:#ffd98a;text-shadow:0 0 5px 
 .key.go{background:var(--lamp);border-color:#ffe0a0;color:var(--night)}
 </style>
 <div class="dock" id="dock">
-  <div class="under"><button class="plain" id="openLeads">Buy a lead</button><button class="primary" id="checkBtn">Check answer</button></div>
+  <div class="under"><button class="plain" id="openPad">Letter pad</button><button class="plain" id="openLeads">Buy a lead</button><button class="primary" id="checkBtn">Check answer</button></div>
   <div class="keys" id="keys"></div>
 </div>
 
@@ -460,13 +474,14 @@ body.lv::before{display:none}
 .vdot.seen i{background:var(--dim)}.vdot.now i{background:var(--lamp);border-color:var(--lamp);transform:scale(1.25)}
 .vfin{display:flex;gap:8px;flex-wrap:wrap}.vfin button{min-height:46px}.vfin .primary{flex:1 1 auto;box-shadow:none}
 .v-btns{display:flex;gap:5px;flex-wrap:nowrap;justify-content:center}
-.v-btn{font:600 11px/1 var(--ui);white-space:nowrap;border:2px solid var(--ink);border-radius:4px;padding:6px 6px;background:rgba(255,255,255,.4)}
+@media (max-width:340px){.v-btns{flex-wrap:wrap}}
+.v-btn{font:600 11px/1 var(--ui);white-space:nowrap;border:2px solid var(--ink);border-radius:4px;padding:6px 5px;background:rgba(255,255,255,.4)}
 .v-btn.on{background:var(--lamp);box-shadow:0 0 0 3px rgba(28,24,19,.25);animation:vpulse 1s 2}
 @keyframes vpulse{50%{box-shadow:0 0 0 7px rgba(240,181,74,.45)}}
 .v-done{font:400 22px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--stamp);border:4px double var(--stamp);padding:10px 14px 8px;border-radius:4px;transform:rotate(-6deg)}
 .v-grid.sm{grid-template-columns:repeat(9,15px)}.v-grid.sm span{height:15px;font-size:10px;padding-top:1px}.v-grid.sm .pm{font-size:6px}
 .lv .vdot i{border-color:#fff}.lv .vdot.seen i{background:#fff}.lv .vdot.now i{background:#ffd24a;border-color:#ffd24a}
-.lv .v-btn{background:#fff;font-size:12px}.lv .v-btn.on{background:#ffd24a}
+.lv .v-btn{background:#fff;font-size:11px;padding:6px 4px}.lv .v-btn.on{background:#ffd24a}
 .lv .v-done{color:#000;border-color:#000;font-family:var(--ui);font-weight:700}
 .v-clue{font-size:21px;line-height:1.4;text-align:center;max-width:300px}.v-clue .len{opacity:.65}
 .v-mark{font-weight:400;border-bottom:3px solid var(--stamp);box-shadow:inset 0 -9px 0 rgba(176,39,28,.25)}
@@ -522,6 +537,7 @@ body.lv::before{display:none}
         <li>Each day brings one new cryptic clue at the level you choose in Settings: easy, medium or hard.</li>
         <li>Read the clue. The number in brackets is the answer's length.</li>
         <li>Type your answer on the keys and press Check answer. A wrong guess costs nothing.</li>
+        <li>Use the Letter pad to pull letters out of the clue and try them in a new order. It is free.</li>
         <li>Stuck? Buy a lead, or have the clue read aloud.</li>
       </ol>
       <h3>Reading a cryptic clue</h3>
@@ -590,6 +606,21 @@ body.lv::before{display:none}
     <p>Found a clue that feels unfair, or something that does not work? <a id="fbLink" target="_blank" rel="noopener" href="https://github.com/jarrodcross/clue-noir/issues/new">Send feedback on GitHub</a>. Each solved puzzle also has its own report link. Reports are public and need a free GitHub account, at github.com/jarrodcross/clue-noir/issues.</p>
     <h3>Credits</h3>
     <p>Pencil sound: "Pencil Scribble (9)" by JellyDaisies, from <a href="https://freesound.org/s/761665/">Freesound</a>.</p>
+  </div>
+</dialog>
+<dialog id="lpad" aria-labelledby="padTitle">
+  <div class="dl">
+    <div class="dhead"><h2 id="padTitle">Letter pad</h2><button class="plain" data-close>Close</button></div>
+    <p>Tap words to take their letters, then tap letters to try a new order. It is free, and it never says whether you are right.</p>
+    <h3>Words in the clue</h3>
+    <div class="padwords" id="padWords"></div>
+    <h3 id="padCount">Loose letters</h3>
+    <div class="padtiles" id="padPool"></div>
+    <div class="padacts"><button class="plain" id="padShuffle">Shuffle</button><button class="plain" id="padBack">Put all back</button><button class="plain" id="padClear">Clear</button></div>
+    <h3 id="padTryLabel">Your order</h3>
+    <div class="padtiles try" id="padTry"></div>
+    <button class="primary" id="padUse">Use as my answer</button>
+    <p class="note" id="padMsg" role="status" style="color:var(--lamp)"></p>
   </div>
 </dialog>
 <dialog id="leads" aria-labelledby="leadTitle">
@@ -756,6 +787,38 @@ if(canBrowser)$("say").hidden=false;
 window.claude?.use?.("tts").then(t=>{if(t){tts=t;$("say").hidden=false;document.querySelectorAll('[data-v="sound"]').forEach(b=>b.hidden=false);if(S)render()}}).catch(()=>{});
 
 $("openLeads").onclick=()=>$("leads").showModal();
+/* letter pad: a free scratch area for trying letters in a new order. It never checks the answer, so it gives nothing away */
+let PAD={key:"",on:[],pool:[],tri:[]};
+const padWordsOf=c=>c.c.split(/\s+/).map(w=>w.replace(/[^A-Za-z]/g,"").toUpperCase()).filter(Boolean);
+function padSay(m){$("padMsg").textContent=m}
+function renderPad(){
+  const c=CASES[S.i],ws=padWordsOf(c),n=c.a.length;
+  $("padWords").innerHTML=ws.map((w,i)=>`<button class="padword" data-w="${i}" aria-pressed="${PAD.on.includes(i)}">${w.toLowerCase()}</button>`).join("");
+  const total=PAD.pool.length+PAD.tri.length;
+  $("padCount").textContent=total?`Loose letters · ${total} picked, the answer has ${n}`:`Loose letters · the answer has ${n}`;
+  $("padPool").innerHTML=PAD.pool.length?PAD.pool.map(t=>`<button class="ptile" data-t="${t.id}" aria-label="${t.l}, add to your order">${t.l}</button>`).join(""):`<span class="padempty">${total?"All letters are in your order.":"Tap a word above to take its letters."}</span>`;
+  $("padTry").innerHTML=PAD.tri.map(t=>`<button class="ptile" data-t="${t.id}" aria-label="${t.l}, take out of your order">${t.l}</button>`).join("")+Array.from({length:Math.max(0,n-PAD.tri.length)},()=>'<span class="pslot" aria-hidden="true"></span>').join("");
+  $("padTryLabel").textContent=`Your order · ${PAD.tri.length} of ${n}`;
+  $("padUse").disabled=PAD.tri.length!==n;$("padShuffle").disabled=total<2;$("padBack").disabled=!PAD.tri.length;$("padClear").disabled=!total;
+}
+$("openPad").onclick=()=>{const k=CASES[S.i].a+"|"+S.lc;if(PAD.key!==k)PAD={key:k,on:[],pool:[],tri:[]};padSay("");renderPad();$("lpad").showModal()};
+$("padWords").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=Number(b.dataset.w),w=padWordsOf(CASES[S.i])[i];
+  if(PAD.on.includes(i)){PAD.on=PAD.on.filter(x=>x!==i);const mine=t=>t.id.startsWith(i+"-");PAD.pool=PAD.pool.filter(t=>!mine(t));PAD.tri=PAD.tri.filter(t=>!mine(t))}
+  else{PAD.on.push(i);w.split("").forEach((l,k)=>PAD.pool.push({id:i+"-"+k,l}))}
+  click();padSay("");renderPad()};
+$("padPool").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=PAD.pool.findIndex(t=>t.id===b.dataset.t);if(k<0)return;
+  if(PAD.tri.length>=CASES[S.i].a.length){padSay("Your order is full. Tap a letter in it to take it out.");return}
+  PAD.tri.push(PAD.pool.splice(k,1)[0]);click();padSay("");renderPad();if(S.set.voice)speak(PAD.tri.map(t=>t.l).join(", "),true)};
+$("padTry").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=PAD.tri.findIndex(t=>t.id===b.dataset.t);if(k<0)return;PAD.pool.push(PAD.tri.splice(k,1)[0]);click();padSay("");renderPad()};
+$("padShuffle").onclick=()=>{if(!PAD.pool.length){PAD.pool=PAD.tri;PAD.tri=[]}for(let i=PAD.pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[PAD.pool[i],PAD.pool[j]]=[PAD.pool[j],PAD.pool[i]]}click();padSay("");renderPad();if(S.set.voice)speak(PAD.pool.map(t=>t.l).join(", "),true)};
+$("padBack").onclick=()=>{PAD.pool=PAD.pool.concat(PAD.tri);PAD.tri=[];padSay("");renderPad()};
+$("padClear").onclick=()=>{PAD.on=[];PAD.pool=[];PAD.tri=[];padSay("");renderPad()};
+$("padUse").onclick=()=>{
+  const u=S.cur,w=PAD.tri.map(t=>t.l);if(u.done||w.length!==u.L.length)return;
+  const clash=u.K.findIndex((k,i)=>k&&u.L[i]!==w[i]);
+  if(clash>=0){padSay(`Letter ${clash+1} was revealed as ${u.L[clash]}, so this order cannot fit.`);return}
+  u.L=w.slice();touched=true;say("");$("lpad").close();commit();if(S.set.auto)check();
+};
 $("checkBtn").onclick=check;
 $("hMethod").onclick=()=>{$("leads").close();S.cur.t=true;commit();tone("lead");tell("The method is "+CASES[S.i].m+".")};
 $("hDef").onclick=()=>{$("leads").close();S.cur.d=true;commit();tone("lead");tell("The definition is: "+CASES[S.i].d.join(", and also: ")+".")};
@@ -1082,8 +1145,9 @@ const VID={
   {cap:"The rest is wordplay that leads to the same answer.",html:vclue('<b class="v-fod">Rough night</b> for the object')+'<div class="v-tags"><span class="v-tag v-in">Wordplay</span></div>',anim:1100},
   {cap:"A signal word names the trick. \"Rough\" means rearrange.",html:vclue('<b class="v-sig">Rough</b> night for the object')+'<div class="v-tags"><span class="v-tag v-in">Signal: rearrange</span></div>',anim:1100},
   {cap:"Shuffle NIGHT and you get THING, an object.",html:'<div class="v-tiles">'+[["T",4],["H",2],["I",-1],["N",-3],["G",-2]].map(([l,d])=>`<span style="--dx:${d*42}px">${l}</span>`).join("")+"</div>",anim:2100},
-  {cap:"Type it on the keys, then press Check answer.",html:'<div class="v-slots">'+"THING".split("").map((l,k)=>`<span><b class="v-pop" style="animation-delay:${.3+k*.3}s">${l}</b></span>`).join("")+"</div>"+vbtns(["Buy a lead","Check answer"],"Check answer"),anim:2000},
-  {cap:"Stuck? Buy a lead. Each one costs a star.",html:vbtns(["Buy a lead","Check answer"],"Buy a lead")+vstars("★★★","★★☆"),anim:1600},
+  {cap:"Type it on the keys, then press Check answer.",html:'<div class="v-slots">'+"THING".split("").map((l,k)=>`<span><b class="v-pop" style="animation-delay:${.3+k*.3}s">${l}</b></span>`).join("")+"</div>"+vbtns(["Letter pad","Buy a lead","Check answer"],"Check answer"),anim:2000},
+  {cap:"The Letter pad lets you shuffle letters from the clue. It is free.",html:'<div class="v-tiles">'+[["N",0],["I",0],["G",0],["H",0],["T",0]].map(([l])=>`<span style="--dx:0px">${l}</span>`).join("")+"</div>"+vbtns(["Letter pad","Buy a lead","Check answer"],"Letter pad"),anim:900},
+  {cap:"Stuck? Buy a lead. Each one costs a star.",html:vbtns(["Letter pad","Buy a lead","Check answer"],"Buy a lead")+vstars("★★★","★★☆"),anim:1600},
   {cap:"A new clue arrives every day. Pick your level in Settings.",html:vbtns(["Easy","Medium","Hard"],"Medium")+vstars("★★★")}
  ]},
  S:{go:"sudoku",goLabel:"Play today's grid",sum:"You know the rule and the buttons: Notes, Erase, Undo, Hint and Check grid.",steps:[
@@ -1185,7 +1249,7 @@ if(window.claude)document.body.classList.add("inclaude");
   requestAnimationFrame(tick);sp.onclick=off;
 })();
 /* versions: each release carries a build number; a newer one on the server shows an update bar, so nobody needs to reinstall */
-const BUILD=26,BUILT="25 Dec 2026";
+const BUILD=27,BUILT="25 Dec 2026";
 const FILES=["./","index.html","clues.js","words.txt","sw.js","manifest.webmanifest","version.json"];
 $("verText").textContent=`Version ${BUILD} · ${BUILT}`;
 async function latest(){try{const r=await fetch("version.json",{cache:"no-store"});if(!r.ok)return null;const j=await r.json();return Number(j.build)||null}catch(e){return null}}
